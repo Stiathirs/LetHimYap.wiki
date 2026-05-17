@@ -152,18 +152,6 @@ Valid values:
 * `"top"`
 * `"bottom"`
 
-### Center
-
-Position relative to screen center.
-
-### Top
-
-Position relative to the top edge.
-
-### Bottom
-
-Position relative to the bottom edge.
-
 ---
 
 ## `offset`
