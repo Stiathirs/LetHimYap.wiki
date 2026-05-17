@@ -532,7 +532,7 @@ boolean canStart =
 
 # Recommended Addon Pattern
 
-A simple compatibility addon usually does three things:
+A simple compatibility addon usually does two things:
 
 ```java
 public MyCompatMod() {
@@ -554,11 +554,72 @@ public MyCompatMod() {
             "I don't feel right."
     );
 
-    LetHimYapApi.addGlobalDamageBlacklist(
-            "mymod:scripted_damage"
+    ...
+}
+```
+
+---
+
+## When A Mod Does Not Expose Useful NBT
+
+Some mods do not expose useful player data directly through persistent NBT.
+
+Instead, they may expose:
+
+* capabilities
+* attachment systems
+* managers
+* helper APIs
+* static getter methods
+
+In those cases, compat mods can still use Let Him Yap's pool system by exposing their own synchronized NBT values.
+
+Example workflow:
+
+1. Read the external mod's data using its API.
+2. Store a simplified value on the player using persistent NBT.
+3. Point Let Him Yap pools at that NBT path.
+
+Example:
+
+```java
+@SubscribeEvent
+public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    if (event.phase != TickEvent.Phase.END) return;
+    if (!(event.player instanceof ServerPlayer player)) return;
+
+    float sanity = ExternalSanityApi.getSanity(player);
+
+    player.getPersistentData().putFloat(
+            "mymod_sanity",
+            sanity
     );
 }
 ```
+
+Then register a pool using that value:
+
+```java
+LetHimYapApi.registerNbtNumberPool(
+        "mymod.sanity.low",
+        "mymod.sanity",
+        1,
+        20,
+        true,
+        false,
+        "ForgeData.mymod_sanity",
+        "below",
+        25.0f
+);
+```
+
+This approach has several advantages:
+
+* keeps Let Him Yap integration simple
+* avoids custom pool condition systems
+* allows server-side pool overrides to work normally
+* keeps addon behavior compatible with future pool systems
+* allows debugging through normal NBT inspection tools
 
 ---
 
