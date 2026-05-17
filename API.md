@@ -558,8 +558,6 @@ public MyCompatMod() {
 }
 ```
 
----
-
 ## When A Mod Does Not Expose Useful NBT
 
 Some mods do not expose useful player data directly through persistent NBT.
