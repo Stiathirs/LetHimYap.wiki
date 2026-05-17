@@ -258,7 +258,6 @@ without replacing the player's config.
 
 The config automatically generates:
 
-* on first launch
 * when joining a world
 * when new addon pools are registered
 
