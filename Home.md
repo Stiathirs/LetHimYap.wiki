@@ -48,6 +48,8 @@ Speech speed dynamically changes based on:
 * temporary slowdown effects
 * addon-controlled modifiers
 
+When underwater, dialogue becomes obscured to simulate muffled, garbled speech. This is negated by a helmet enchanted with Aqua Affinity, or if the player has the Water Breathing effect.
+
 ---
 
 ## Floating Overhead Speech
