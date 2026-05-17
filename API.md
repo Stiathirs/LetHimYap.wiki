@@ -11,7 +11,7 @@ Use the API when your mod wants to:
 * suppress dialogue
 * slow speech temporarily
 * modify adrenaline
-* reuse fear-event settings
+* refer to fear event values and trigger the cooldown
 
 Main API class:
 
@@ -39,7 +39,7 @@ Add Let Him Yap to `dependencies`:
 
 ```gradle
 dependencies {
-    implementation fg.deobf("curse.maven:let-him-yap-1544173:8100735")
+    implementation fg.deobf("curse.maven:let-him-yap-1544173:8102816")
 }
 ```
 
@@ -688,7 +688,7 @@ The exact adrenaline value to set.
 
 # Fear Events
 
-Let Him Yap exposes fear settings so addons can match server configuration.
+Let Him Yap exposes fear settings and cooldown helpers so addons can share the built-in fear reaction system.
 
 ## Get Fear Radius
 
@@ -703,35 +703,106 @@ double
 Configured fear event radius in blocks.
 ```
 
-## Get Fear Cooldown
+## Get Current Fear Cooldown
 
 ```java
-int cooldownTicks = LetHimYapApi.getFearEventCooldownTicks();
+int cooldownTicks =
+        LetHimYapApi.getFearEventCooldownTicks(
+                player // ServerPlayer player
+        );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The player to check.
 ```
 
 Returns:
 
 ```text
 int
-Configured fear cooldown in ticks.
+The player's current remaining fear event cooldown in ticks.
 ```
 
-Example:
+## Check Fear Cooldown
+
+```java
+boolean onCooldown =
+        LetHimYapApi.isFearEventOnCooldown(
+                player // ServerPlayer player
+        );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The player to check.
+```
+
+Returns:
+
+```text
+boolean
+Whether the player currently has an active fear event cooldown.
+```
+
+## Trigger Fear Cooldown
+
+```java
+LetHimYapApi.triggerFearEventCooldown(
+        player // ServerPlayer player
+);
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The player whose fear cooldown should be started.
+```
+
+Starts the player's fear event cooldown using the configured server value.
+
+## Get Configured Fear Cooldown
+
+```java
+int configuredCooldown =
+        LetHimYapApi.getConfiguredFearEventCooldownTicks();
+```
+
+Returns:
+
+```text
+int
+The configured maximum fear event cooldown in ticks.
+```
+
+Use this only when you need the configured cooldown duration, not the player's current cooldown state.
+
+---
+
+## Fear Event Example:
 
 ```java
 double radius = LetHimYapApi.getFearEventRadius();
 double radiusSqr = radius * radius;
 
 for (ServerPlayer player : level.players()) {
-    if (player.distanceToSqr(x, y, z) <= radiusSqr) {
-        LetHimYapApi.forceDialoguePool(
-                player,
-                "mymod.fear.creepy_noise",
-                true,
-                true,
-                YapPriority.PAIN
-        );
-    }
+    if (player.distanceToSqr(x, y, z) > radiusSqr) continue;
+    if (LetHimYapApi.isFearEventOnCooldown(player)) continue;
+
+    LetHimYapApi.forceDialoguePool(
+            player,
+            "mymod.fear.creepy_noise",
+            true,
+            true,
+            YapPriority.PAIN
+    );
+
+    LetHimYapApi.triggerFearEventCooldown(player);
 }
 ```
 
