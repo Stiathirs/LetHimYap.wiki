@@ -165,6 +165,6 @@ Instead, the system acts as a flexible framework:
 * powerful for roleplay packs
 * safe for addon compatibility
 
-The player decides what their character says.
+The player decides what their character says, and the server decides when they say it.
 
-The server decides when they say it.
+This separation allows servers, modpacks, and addons to add immersive dialogue logic without overriding player expression.
