@@ -64,8 +64,6 @@ The server requests a pool ID.
 
 The client picks a random line from that pool in `client_dialogue.toml`.
 
----
-
 ## Important Dialogue
 
 Important dialogue can become last words.
@@ -78,8 +76,6 @@ Use `important = false` for short barks like:
 Ow!
 Ah!
 ```
-
----
 
 ## Pain Dialogue
 
@@ -125,47 +121,127 @@ Preferred method:
 
 ```java
 LetHimYapApi.forceDialoguePool(
-        player,
-        "mymod.example_pool",
-        true,
-        false
+        player,                // ServerPlayer player
+        "mymod.example_pool",  // String poolId
+        true,                  // boolean important
+        false                  // boolean pain
 );
 ```
 
-This lets the player's client choose the actual line.
+Parameters:
 
----
+```text
+ServerPlayer player
+The player who should speak.
+
+String poolId
+The dialogue pool ID the client should choose from.
+
+boolean important
+Whether this dialogue can become last words.
+
+boolean pain
+Whether this dialogue should use pain interruption behavior.
+```
+
+This lets the player's client choose the actual line.
 
 ## Force a Pool With Priority
 
 ```java
 LetHimYapApi.forceDialoguePool(
-        player,
-        "mymod.panic",
-        true,
-        true,
-        YapPriority.PAIN
+        player,             // ServerPlayer player
+        "mymod.panic",      // String poolId
+        true,               // boolean important
+        true,               // boolean pain
+        YapPriority.PAIN    // YapPriority priority
 );
 ```
 
-Use this when you need exact control over interruption behavior.
+Parameters:
 
----
+```text
+ServerPlayer player
+The player who should speak.
+
+String poolId
+The dialogue pool ID the client should choose from.
+
+boolean important
+Whether this dialogue can become last words.
+
+boolean pain
+Whether this dialogue should use pain interruption behavior.
+
+YapPriority priority
+Controls interruption behavior and whether this dialogue can replace existing dialogue.
+```
+
+Use this when you need exact control over interruption behavior.
 
 ## Force Exact Speech
 
 ```java
 LetHimYapApi.forceSpeech(
-        player,
-        "Something is wrong...",
-        true,
-        false
+        player,                   // ServerPlayer player
+        "Something is wrong...",  // String message
+        true,                     // boolean important
+        false                     // boolean pain
 );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The player who should speak.
+
+String message
+The exact text the player should say.
+
+boolean important
+Whether this dialogue can become last words.
+
+boolean pain
+Whether this dialogue should use pain interruption behavior.
 ```
 
 This bypasses client-side pool selection.
 
 Prefer pool-based dialogue when possible so players can customize their lines.
+
+## Force Exact Speech With Priority
+
+```java
+LetHimYapApi.forceSpeech(
+        player,                // ServerPlayer player
+        "GET DOWN!",           // String message
+        true,                  // boolean important
+        true,                  // boolean pain
+        YapPriority.CRITICAL   // YapPriority priority
+);
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The player who should speak.
+
+String message
+The exact text the player should say.
+
+boolean important
+Whether this dialogue can become last words.
+
+boolean pain
+Whether this dialogue should use pain interruption behavior.
+
+YapPriority priority
+Controls interruption behavior and whether this dialogue can replace existing dialogue.
+```
+
+Use `YapPriority.CRITICAL` sparingly. It can interrupt anything.
 
 ---
 
@@ -175,30 +251,47 @@ Prefer pool-based dialogue when possible so players can customize their lines.
 
 ```java
 LetHimYapApi.registerNbtNumberPool(
-        "mymod.corruption.high",
-        "mymod.corruption",
-        2,
-        25,
-        true,
-        false,
-        "ForgeData.mymod.corruption",
-        "above",
-        75.0f
+        "mymod.corruption.high",      // String id
+        "mymod.corruption",           // String group
+        2,                            // int tier
+        25,                           // int weight
+        true,                         // boolean important
+        false,                        // boolean forcedOnly
+        "ForgeData.mymod.corruption", // String nbtPath
+        "above",                      // String compare
+        75.0f                         // float value
 );
 ```
 
 Parameters:
 
 ```text
-id          = pool ID
-group       = group used for tier comparison
-tier        = severity within that group
-weight      = random selection weight
-important   = can become last words
-forcedOnly  = only usable when forced
-nbtPath     = NBT path to read
-compare     = comparison type
-value       = comparison value
+String id
+The unique pool ID.
+
+String group
+The pool group used for tier comparison.
+
+int tier
+The severity tier within the group.
+
+int weight
+Weighted selection chance relative to other pools.
+
+boolean important
+Whether this pool can become last words.
+
+boolean forcedOnly
+Whether this pool can only trigger through forced dialogue calls.
+
+String nbtPath
+The NBT path to read from the player.
+
+String compare
+The comparison type used against the NBT value.
+
+float value
+The comparison value.
 ```
 
 Supported comparisons:
@@ -210,17 +303,25 @@ equal
 not_equal
 ```
 
----
-
 ## Add Default Client Lines
 
 ```java
 LetHimYapApi.registerClientDefaultLines(
-        "mymod.corruption.high",
-        "Something feels wrong...",
+        "mymod.corruption.high",       // String poolId
+        "Something feels wrong...",    // String... lines
         "I don't feel like myself.",
         "My thoughts feel twisted..."
 );
+```
+
+Parameters:
+
+```text
+String poolId
+The pool ID these lines belong to.
+
+String... lines
+Default client dialogue lines for that pool.
 ```
 
 These lines are added to `client_dialogue.toml` if the pool does not already exist.
@@ -237,59 +338,90 @@ Damage pools react to incoming damage.
 
 ```java
 LetHimYapApi.registerOrMergeDamagePool(
-        "mymod.damage.acid",
-        1.0f,
-        1.0,
-        false
+        "mymod.damage.acid",   // String id
+        1.0f,                  // float minDamage
+        1.0,                   // double chance
+        false                  // boolean important
 );
 ```
 
 Parameters:
 
 ```text
-id         = damage pool ID
-minDamage  = minimum damage required
-chance     = trigger chance from 0.0 to 1.0
-important  = can become last words
-```
+String id
+The unique damage pool ID.
 
----
+float minDamage
+Minimum damage required before this pool becomes eligible.
+
+double chance
+Chance from 0.0 to 1.0 for this pool to trigger.
+
+boolean important
+Whether this damage dialogue can become last words.
+```
 
 ## Add Exclusive Damage Types
 
 ```java
 LetHimYapApi.addDamagePoolExclusives(
-        "mymod.damage.acid",
-        "mymod:acid"
+        "mymod.damage.acid",   // String poolId
+        "mymod:acid"           // String... damageTypes
 );
 ```
 
-If a damage pool has exclusives, it only triggers for those damage types.
+Parameters:
 
----
+```text
+String poolId
+The target damage pool.
+
+String... damageTypes
+Damage types this pool should exclusively react to.
+```
+
+If a damage pool has exclusives, it only triggers for those damage types.
 
 ## Add Excluded Damage Types
 
 ```java
 LetHimYapApi.addDamagePoolExclusions(
-        "damage.small",
-        "minecraft:fall"
+        "damage.small",        // String poolId
+        "minecraft:fall"       // String... damageTypes
 );
 ```
 
-Excluded damage types cannot trigger that specific pool.
+Parameters:
 
----
+```text
+String poolId
+The target damage pool.
+
+String... damageTypes
+Damage types this pool should ignore.
+```
+
+Excluded damage types cannot trigger that specific pool.
 
 ## Add Lines for the Damage Pool
 
 ```java
 LetHimYapApi.registerClientDefaultLines(
-        "mymod.damage.acid",
-        "It burns!",
+        "mymod.damage.acid",   // String poolId
+        "It burns!",           // String... lines
         "My skin is burning!",
         "What is this stuff?!"
 );
+```
+
+Parameters:
+
+```text
+String poolId
+The pool ID these lines belong to.
+
+String... lines
+Default client dialogue lines for that pool.
 ```
 
 ---
@@ -302,8 +434,15 @@ Note that exclusive pools override these blacklists. This means you can exclude 
 
 ```java
 LetHimYapApi.addGlobalDamageBlacklist(
-        "mymod:environmental_damage"
+        "mymod:environmental_damage"   // String... damageTypes
 );
+```
+
+Parameters:
+
+```text
+String... damageTypes
+The damage type to add to the configurable global blacklist.
 ```
 
 These entries are written to `server_pool_overrides.toml`.
@@ -312,14 +451,19 @@ Server owners can remove or edit them.
 
 Use this when the blacklist is recommended, but not required.
 
----
-
 ## Hard Blacklist
 
 ```java
 LetHimYapApi.addHardGlobalDamageBlacklist(
-        "mymod:scripted_damage"
+        "mymod:scripted_damage"   // String... damageTypes
 );
+```
+
+Parameters:
+
+```text
+String... damageTypes
+The damage type to permanently blacklist from generic damage dialogue.
 ```
 
 Hard blacklist entries are not written to config.
@@ -344,44 +488,68 @@ This is useful for:
 
 Suppressions are keyed so multiple mods do not conflict.
 
+## Suppress Dialogue
+
 ```java
 LetHimYapApi.suppressDialogue(
-        player,
-        "mymod:unconscious",
-        5,
-        true
+        player,                  // ServerPlayer player
+        "mymod:unconscious",     // String key
+        5,                       // int ticks
+        true                     // boolean interruptCurrent
 );
 ```
 
 Parameters:
 
 ```text
-player            = target player
-key               = unique namespaced key
-ticks             = duration
-interruptCurrent  = whether to clear current speech
+ServerPlayer player
+The player to suppress.
+
+String key
+Unique namespaced suppression key.
+
+int ticks
+How long the suppression should remain active.
+
+boolean interruptCurrent
+Whether current dialogue should immediately stop.
 ```
 
 For active effects, call this every tick with a short duration like `5`.
-
----
 
 ## Clear a Suppression
 
 ```java
 LetHimYapApi.clearDialogueSuppression(
-        player,
-        "mymod:unconscious"
+        player,                  // ServerPlayer player
+        "mymod:unconscious"      // String key
 );
 ```
 
----
+Parameters:
+
+```text
+ServerPlayer player
+The target player.
+
+String key
+The suppression key to remove.
+```
 
 ## Check Suppression
 
 ```java
 boolean suppressed =
-        LetHimYapApi.isDialogueSuppressed(player);
+        LetHimYapApi.isDialogueSuppressed(
+                player // ServerPlayer player
+        );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The player to check.
 ```
 
 ---
@@ -398,13 +566,32 @@ This is useful for:
 * magical confusion
 * heavy fatigue
 
+## Add Speech Slowdown
+
 ```java
 LetHimYapApi.addSpeechSlowdown(
-        player,
-        "mymod:groggy",
-        100,
-        3.0
+        player,              // ServerPlayer player
+        "mymod:groggy",      // String key
+        100,                 // int ticks
+        3.0                  // double multiplier
 );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The target player.
+
+String key
+Unique namespaced slowdown key.
+
+int ticks
+How long the slowdown lasts.
+
+double multiplier
+Starting slowdown multiplier.
+Values above 1.0 slow dialogue.
 ```
 
 This starts at `3x` slower and returns to normal over `100` ticks.
@@ -413,15 +600,23 @@ Multiple slowdowns can exist at once.
 
 The highest active slowdown wins.
 
----
-
 ## Clear Speech Slowdown
 
 ```java
 LetHimYapApi.clearSpeechSlowdown(
-        player,
-        "mymod:groggy"
+        player,              // ServerPlayer player
+        "mymod:groggy"       // String key
 );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The target player.
+
+String key
+The slowdown key to remove.
 ```
 
 ---
@@ -435,19 +630,58 @@ Addons can directly adjust adrenaline.
 ## Add Adrenaline
 
 ```java
-LetHimYapApi.addAdrenaline(player, 25.0);
+LetHimYapApi.addAdrenaline(
+        player,      // ServerPlayer player
+        25.0         // double amount
+);
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The target player.
+
+double amount
+How much adrenaline to add.
 ```
 
 ## Remove Adrenaline
 
 ```java
-LetHimYapApi.removeAdrenaline(player, 25.0);
+LetHimYapApi.removeAdrenaline(
+        player,      // ServerPlayer player
+        25.0         // double amount
+);
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The target player.
+
+double amount
+How much adrenaline to remove.
 ```
 
 ## Set Adrenaline
 
 ```java
-LetHimYapApi.setAdrenaline(player, 0.0);
+LetHimYapApi.setAdrenaline(
+        player,      // ServerPlayer player
+        0.0          // double amount
+);
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The target player.
+
+double amount
+The exact adrenaline value to set.
 ```
 
 ---
@@ -462,10 +696,24 @@ Let Him Yap exposes fear settings so addons can match server configuration.
 double radius = LetHimYapApi.getFearEventRadius();
 ```
 
+Returns:
+
+```text
+double
+Configured fear event radius in blocks.
+```
+
 ## Get Fear Cooldown
 
 ```java
 int cooldownTicks = LetHimYapApi.getFearEventCooldownTicks();
+```
+
+Returns:
+
+```text
+int
+Configured fear cooldown in ticks.
 ```
 
 Example:
@@ -497,11 +745,25 @@ for (ServerPlayer player : level.players()) {
 boolean enabled = LetHimYapApi.isEnabled();
 ```
 
+Returns:
+
+```text
+boolean
+Whether Let Him Yap is globally enabled.
+```
+
 ## Are Event Dialogues Enabled?
 
 ```java
 boolean eventsEnabled =
         LetHimYapApi.isEventDialoguesEnabled();
+```
+
+Returns:
+
+```text
+boolean
+Whether event dialogue processing is enabled.
 ```
 
 ## Are Damage Reactions Enabled?
@@ -511,11 +773,34 @@ boolean damageEnabled =
         LetHimYapApi.isDamageReactionsEnabled();
 ```
 
+Returns:
+
+```text
+boolean
+Whether damage reaction dialogue is enabled.
+```
+
 ## Is The Player Speaking?
 
 ```java
 boolean speaking =
-        LetHimYapApi.isPlayerCurrentlySpeaking(player);
+        LetHimYapApi.isPlayerCurrentlySpeaking(
+                player // ServerPlayer player
+        );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The player to check.
+```
+
+Returns:
+
+```text
+boolean
+Whether the player is currently speaking.
 ```
 
 ## Can This Priority Start?
@@ -523,9 +808,26 @@ boolean speaking =
 ```java
 boolean canStart =
         LetHimYapApi.canPlayerStartDialogue(
-                player,
-                YapPriority.PAIN
+                player,              // ServerPlayer player
+                YapPriority.PAIN     // YapPriority priority
         );
+```
+
+Parameters:
+
+```text
+ServerPlayer player
+The target player.
+
+YapPriority priority
+The priority to test against current dialogue.
+```
+
+Returns:
+
+```text
+boolean
+Whether dialogue with this priority can currently start.
 ```
 
 ---
