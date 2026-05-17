@@ -148,29 +148,6 @@ Main API file:
 com.lethimyap.api.LetHimYapApi
 ```
 
-
-
----
-
-# Wiki Sections
-
-## Configuration
-
-* Client Configuration
-* Server Configuration
-* Server Pool Overrides
-
-## API
-
-* Getting Started
-* Registering Dialogue Pools
-* Forced Dialogue
-* Damage Pools
-* Dialogue Suppression
-* Speech Slowdowns
-* Adrenaline
-* Fear Events
-
 ---
 
 # Philosophy
