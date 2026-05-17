@@ -784,7 +784,7 @@ Use this only when you need the configured cooldown duration, not the player's c
 
 ---
 
-## Fear Event Example:
+## Fear Event Example
 
 ```java
 double radius = LetHimYapApi.getFearEventRadius();
