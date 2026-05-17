@@ -570,7 +570,7 @@ Instead, they may expose:
 * helper APIs
 * static getter methods
 
-In those cases, compat mods can still use Let Him Yap's pool system by exposing their own synchronized NBT values.
+In those cases, compat mods can still use Let Him Yap's generic dialogue pool system by exposing their own synchronized NBT values.
 
 Example workflow:
 
