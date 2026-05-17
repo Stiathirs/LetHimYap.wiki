@@ -2,7 +2,7 @@
 
 Welcome to the official wiki for **Let Him Yap**.
 
-Let Him Yap is a Minecraft Forge mod that gives players dynamic spoken thoughts, reactions, panic responses, and customizable roleplay dialogue through a lightweight server/client dialogue system.
+Directly inspired by Casualties: Unknown, Let Him Yap is a Minecraft Forge mod that gives players dynamic spoken thoughts, reactions, panic responses, and customizable roleplay dialogue through a lightweight server/client dialogue system.
 
 The mod is designed around three core ideas:
 
