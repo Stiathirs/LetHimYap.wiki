@@ -86,8 +86,6 @@ OR
 XOR
 ```
 
----
-
 ## `AND`
 
 All conditions must match.
@@ -102,8 +100,6 @@ low hunger
 
 Both conditions must be true.
 
----
-
 ## `OR`
 
 At least one condition must match.
@@ -117,8 +113,6 @@ high thirst
 ```
 
 Either condition can make the pool valid.
-
----
 
 ## `XOR`
 
@@ -153,8 +147,6 @@ compare = "below_or_equal"
 value = 80.0
 ```
 
----
-
 ## `enabled`
 
 Controls whether this pool can be used.
@@ -166,8 +158,6 @@ enabled = true
 If set to `false`, the pool is disabled entirely.
 
 This is useful if you want to remove a category without deleting client dialogue lines.
-
----
 
 ## `weight`
 
@@ -184,8 +174,6 @@ weight = 50
 A pool with weight `50` is more likely than a pool with weight `10`.
 
 A weight of `0` means the pool cannot be randomly selected, though it may still be usable if forced.
-
----
 
 ## `tier`
 
@@ -205,8 +193,6 @@ If the player qualifies for multiple health pools, the highest matching tier win
 
 This prevents weaker messages from being chosen when a more severe condition applies.
 
----
-
 ## `important`
 
 Controls whether this pool can become last words.
@@ -224,8 +210,6 @@ Important dialogue may be saved if:
 Pain barks are usually not important.
 
 Near-death thoughts usually are.
-
----
 
 ## `forcedOnly`
 
@@ -245,8 +229,6 @@ forcedOnly = true
 ```
 
 This means drowning dialogue only appears when the air threshold forces it, not randomly while walking around.
-
----
 
 ## `conditionMode`
 
@@ -287,8 +269,6 @@ value = 40.0
 
 Pools can contain multiple conditions.
 
----
-
 ## Built-In Condition Types
 
 Common built-in condition types include:
@@ -304,8 +284,6 @@ sourceNumber
 ```
 
 Addon mods may also register additional condition source types dynamically.
-
----
 
 ## `compare`
 
@@ -327,8 +305,6 @@ above_or_equal
 equal
 not_equal
 ```
-
----
 
 ## `value`
 
@@ -383,8 +359,6 @@ Examples of source-based addon systems:
 * sanity
 * corruption
 * faction reputation
-
----
 
 # Always Conditions
 
@@ -456,8 +430,6 @@ exclusiveDamageTypes = []
 
 Damage pools are used when the player takes damage.
 
----
-
 ## `enabled`
 
 Controls whether this damage reaction pool can trigger.
@@ -465,8 +437,6 @@ Controls whether this damage reaction pool can trigger.
 ```toml id="t16h3x"
 enabled = true
 ```
-
----
 
 ## `minDamage`
 
@@ -481,8 +451,6 @@ minDamage = 4.0
 If the player takes less than 4 damage, this pool is ignored.
 
 When multiple damage pools match, the highest `minDamage` usually wins.
-
----
 
 ## `chance`
 
@@ -503,8 +471,6 @@ chance = 0.65
 
 means the pool has a 65% chance to trigger once selected.
 
----
-
 ## `important`
 
 Controls whether this damage dialogue can become last words.
@@ -517,8 +483,6 @@ important = false
 
 This prevents short pain barks like `Ow!` from replacing more meaningful last words.
 
----
-
 ## `excludedDamageTypes`
 
 Damage types that should never trigger this specific pool.
@@ -530,8 +494,6 @@ excludedDamageTypes = ["minecraft:fall"]
 ```
 
 This means the pool will not trigger from fall damage.
-
----
 
 ## `exclusiveDamageTypes`
 
