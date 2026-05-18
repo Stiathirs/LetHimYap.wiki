@@ -43,6 +43,14 @@ dependencies {
 }
 ```
 
+Once your mod is ready for release, you may use compileOnly instead.
+
+```gradle
+dependencies {
+    compileOnly fg.deobf("curse.maven:let-him-yap-1544173:8108773")
+}
+```
+
 ---
 
 # Basic Concepts
