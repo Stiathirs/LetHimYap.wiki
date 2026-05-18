@@ -4,7 +4,7 @@ Server pool overrides control individual dialogue pools after they are registere
 
 This file is stored at:
 
-```text
+```text id="nvz5w6"
 config/lethimyap/server_pool_overrides.toml
 ```
 
@@ -27,7 +27,7 @@ A pool is a named dialogue category.
 
 Examples:
 
-```text
+```text id="vb1rj9"
 health.light
 health.hurt
 hunger.starving
@@ -42,23 +42,115 @@ The client decides what exact line to say from that pool.
 
 ---
 
+# Pool Conditions
+
+Dialogue pools now use a unified condition system.
+
+Pools can contain:
+
+* one condition
+* multiple conditions
+* no conditions at all
+
+Conditions determine whether a pool is currently valid.
+
+Example:
+
+```text id="jlwmu4"
+health below 40%
+AND
+hunger below 8
+```
+
+or:
+
+```text id="t0ncl0"
+temperature high
+OR
+thirst high
+```
+
+This allows addon pools and built-in pools to use the same runtime condition system.
+
+---
+
+# Condition Modes
+
+Multiple conditions are combined using a condition mode.
+
+Supported modes:
+
+```text id="ljlwmq"
+AND
+OR
+XOR
+```
+
+---
+
+## `AND`
+
+All conditions must match.
+
+Example:
+
+```text id="6hb1im"
+low health
+AND
+low hunger
+```
+
+Both conditions must be true.
+
+---
+
+## `OR`
+
+At least one condition must match.
+
+Example:
+
+```text id="mow7v5"
+high temperature
+OR
+high thirst
+```
+
+Either condition can make the pool valid.
+
+---
+
+## `XOR`
+
+Exactly one condition must match.
+
+This is mainly useful for advanced addon logic.
+
+---
+
 # Normal Dialogue Pools
 
 Normal dialogue pools appear under:
 
-```toml
+```toml id="6r1st0"
 [pools]
 ```
 
 Example:
 
-```toml
+```toml id="cd6h2y"
 [pools.health.light]
 enabled = true
 weight = 10
 tier = 1
 important = true
 forcedOnly = false
+conditionMode = "AND"
+
+[[pools.health.light.conditions]]
+type = "healthPercent"
+compare = "below_or_equal"
+value = 80.0
 ```
 
 ---
@@ -67,7 +159,7 @@ forcedOnly = false
 
 Controls whether this pool can be used.
 
-```toml
+```toml id="mxmxzc"
 enabled = true
 ```
 
@@ -85,7 +177,7 @@ Higher weight means more likely.
 
 Example:
 
-```toml
+```toml id="zr90x6"
 weight = 50
 ```
 
@@ -103,7 +195,7 @@ Only the best matching tier from each group is usually considered.
 
 Example:
 
-```text
+```text id="kx6qq0"
 health.light       tier 1
 health.hurt        tier 2
 health.near_death  tier 3
@@ -119,7 +211,7 @@ This prevents weaker messages from being chosen when a more severe condition app
 
 Controls whether this pool can become last words.
 
-```toml
+```toml id="4i1vgs"
 important = true
 ```
 
@@ -139,7 +231,7 @@ Near-death thoughts usually are.
 
 Controls whether a pool can only trigger through forced logic.
 
-```toml
+```toml id="5pl5mx"
 forcedOnly = true
 ```
 
@@ -147,12 +239,171 @@ Forced-only pools are not selected by normal random dialogue.
 
 Example:
 
-```toml
+```toml id="3vq3li"
 [pools.air.drowning]
 forcedOnly = true
 ```
 
 This means drowning dialogue only appears when the air threshold forces it, not randomly while walking around.
+
+---
+
+## `conditionMode`
+
+Controls how multiple conditions are combined.
+
+Example:
+
+```toml id="pjr53r"
+conditionMode = "AND"
+```
+
+Supported values:
+
+```text id="g0x2t5"
+AND
+OR
+XOR
+```
+
+---
+
+# Conditions
+
+Conditions appear under:
+
+```toml id="9ah9k4"
+[[pools.<poolId>.conditions]]
+```
+
+Example:
+
+```toml id="73mwrs"
+[[pools.health.hurt.conditions]]
+type = "healthPercent"
+compare = "below_or_equal"
+value = 40.0
+```
+
+Pools can contain multiple conditions.
+
+---
+
+## Built-In Condition Types
+
+Common built-in condition types include:
+
+```text id="lkk7ne"
+health
+healthPercent
+hunger
+air
+always
+nbtNumber
+sourceNumber
+```
+
+Addon mods may also register additional condition source types dynamically.
+
+---
+
+## `compare`
+
+Controls how the condition compares values.
+
+Example:
+
+```toml id="k0x5a9"
+compare = "below_or_equal"
+```
+
+Supported values:
+
+```text id="45ruq0"
+below
+below_or_equal
+above
+above_or_equal
+equal
+not_equal
+```
+
+---
+
+## `value`
+
+Numeric comparison target.
+
+Example:
+
+```toml id="j7kvjq"
+value = 25.0
+```
+
+Meaning depends on the condition type.
+
+Examples:
+
+* health percentage
+* raw health
+* hunger level
+* air supply
+* temperature
+* thirst
+* addon-defined runtime values
+
+---
+
+# Source Conditions
+
+`sourceNumber` conditions use runtime condition sources registered by addon mods.
+
+Example:
+
+```toml id="92ms1j"
+[[pools.lethimsweat.cold_2.conditions]]
+type = "sourceNumber"
+source = "lethimsweat:body_temperature"
+compare = "below_or_equal"
+value = -50.0
+```
+
+Unlike older NBT integrations, source conditions evaluate directly against live runtime values.
+
+This avoids:
+
+* temporary NBT synchronization
+* duplicated player data
+* unnecessary compatibility storage
+
+Examples of source-based addon systems:
+
+* temperature
+* thirst
+* sanity
+* corruption
+* faction reputation
+
+---
+
+# Always Conditions
+
+Always conditions are permanently valid.
+
+Example:
+
+```toml id="n9c7eg"
+[[pools.ambient.idle.conditions]]
+type = "always"
+```
+
+These are mainly useful for:
+
+* ambient chatter
+* idle thoughts
+* low-priority neutral dialogue
+
+Always pools should generally use low weights.
 
 ---
 
@@ -162,7 +413,7 @@ Pools are organized into groups internally.
 
 Examples:
 
-```text
+```text id="yc5k7n"
 health
 hunger
 air
@@ -187,13 +438,13 @@ using their weights.
 
 Damage reaction pools appear under:
 
-```toml
+```toml id="npn8br"
 [damagePools]
 ```
 
 Example:
 
-```toml
+```toml id="jwrqk2"
 [damagePools.damage.medium]
 enabled = true
 minDamage = 4.0
@@ -211,7 +462,7 @@ Damage pools are used when the player takes damage.
 
 Controls whether this damage reaction pool can trigger.
 
-```toml
+```toml id="t16h3x"
 enabled = true
 ```
 
@@ -223,7 +474,7 @@ Minimum damage required for this pool.
 
 Example:
 
-```toml
+```toml id="f7pmw3"
 minDamage = 4.0
 ```
 
@@ -239,14 +490,14 @@ Chance for this damage reaction to actually trigger.
 
 Range:
 
-```text
+```text id="7f7ydp"
 0.0 = never
 1.0 = always
 ```
 
 Example:
 
-```toml
+```toml id="8u7m9j"
 chance = 0.65
 ```
 
@@ -260,7 +511,7 @@ Controls whether this damage dialogue can become last words.
 
 Most damage pools default to:
 
-```toml
+```toml id="n7s8r5"
 important = false
 ```
 
@@ -274,7 +525,7 @@ Damage types that should never trigger this specific pool.
 
 Example:
 
-```toml
+```toml id="jlwm1q"
 excludedDamageTypes = ["minecraft:fall"]
 ```
 
@@ -288,7 +539,7 @@ Damage types that this pool is exclusively for.
 
 Example:
 
-```toml
+```toml id="zjlwmx"
 exclusiveDamageTypes = ["minecraft:lava"]
 ```
 
@@ -311,7 +562,7 @@ This means a globally blacklisted damage type can still trigger a dedicated excl
 
 Example:
 
-```toml
+```toml id="o4ybr1"
 [damagePools.damage.lava]
 exclusiveDamageTypes = ["minecraft:lava"]
 ```
@@ -326,7 +577,7 @@ This keeps generic pain dialogue quiet while allowing special reactions.
 
 The global damage blacklist appears under:
 
-```toml
+```toml id="z4j62f"
 [globalDamageBlacklist]
 damageTypes = [
     "minecraft:freeze",
@@ -349,7 +600,7 @@ It does not block matching exclusive damage pools.
 
 Example:
 
-```toml
+```toml id="pj1jzw"
 [globalDamageBlacklist]
 damageTypes = ["minecraft:lava"]
 
@@ -372,7 +623,7 @@ When they do, those pools can appear in this file automatically.
 
 Examples:
 
-```text
+```text id="5m7hz0"
 lethimsweat.cold_1
 lethimsweat.hot_3
 lethimdrink.thirst.dehydrated
@@ -415,7 +666,7 @@ The file will regenerate when the server starts.
 
 ## Disable a Pool
 
-```toml
+```toml id="49grr5"
 [pools.hunger.peckish]
 enabled = false
 ```
@@ -424,7 +675,7 @@ enabled = false
 
 ## Make Near-Death Dialogue Very Likely
 
-```toml
+```toml id="9u65li"
 [pools.health.near_death]
 weight = 1000000
 ```
@@ -433,7 +684,7 @@ weight = 1000000
 
 ## Disable Generic Small Fall Reactions
 
-```toml
+```toml id="rtvjlwm"
 [damagePools.damage.small]
 excludedDamageTypes = ["minecraft:fall"]
 ```
@@ -442,7 +693,7 @@ excludedDamageTypes = ["minecraft:fall"]
 
 ## Make Explosion Reactions Always Trigger
 
-```toml
+```toml id="hf31jq"
 [damagePools.damage.explosion]
 chance = 1.0
 exclusiveDamageTypes = [
