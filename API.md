@@ -39,7 +39,7 @@ Add Let Him Yap to `dependencies`:
 
 ```gradle
 dependencies {
-    implementation fg.deobf("curse.maven:let-him-yap-1544173:8102816")
+    implementation fg.deobf("curse.maven:let-him-yap-1544173:8108773")
 }
 ```
 
@@ -245,63 +245,227 @@ Use `YapPriority.CRITICAL` sparingly. It can interrupt anything.
 
 ---
 
-# Registering Dialogue Pools
+# Registering Condition Pools
 
-## NBT Number Pool
+`registerNbtNumberPool(...)` has been removed.
+
+Use `registerConditionPool(...)` instead.
+
+This is the preferred way for addons to add dialogue pools.
 
 ```java
-LetHimYapApi.registerNbtNumberPool(
-        "mymod.corruption.high",      // String id
-        "mymod.corruption",           // String group
-        2,                            // int tier
-        25,                           // int weight
-        true,                         // boolean important
-        false,                        // boolean forcedOnly
-        "ForgeData.mymod.corruption", // String nbtPath
-        "above",                      // String compare
-        75.0f                         // float value
+LetHimYapApi.registerConditionPool(
+        "mymod.condition.low",                 // String id
+        "mymod.condition",                     // String group
+        1,                                    // int tier
+        20,                                   // int weight
+        true,                                 // boolean important
+        false,                                // boolean forcedOnly
+        PoolConditionMode.AND,                // PoolConditionMode conditionMode
+        LetHimYapApi.sourceNumberCondition(
+                "mymod:condition",            // String source
+                "below_or_equal",             // String compare
+                25.0                          // double value
+        )
+);
+```
+
+## Compare Modes
+
+All built-in condition helpers support the standard compare modes:
+
+```text
+below
+below_or_equal
+above
+above_or_equal
+equal
+not_equal
+```
+
+## Built-In Vanilla Condition Helpers
+
+Let Him Yap includes several built-in helper methods for common vanilla conditions.
+
+These are the same condition types used internally by the mod itself.
+
+### Health Percentage
+
+Evaluates against the player's current health percentage.
+
+Example:
+
+```java
+LetHimYapApi.healthPercentCondition(
+        "below_or_equal",
+        40.0
+)
+```
+
+A value of `40.0` means `40%` health.
+
+### Raw Health
+
+Evaluates against the player's current health value directly.
+
+Example:
+
+```java
+LetHimYapApi.healthCondition(
+        "below_or_equal",
+        8.0
+)
+```
+
+A value of `8.0` equals `4` hearts.
+
+### Hunger
+
+Evaluates against the player's food level.
+
+Example:
+
+```java
+LetHimYapApi.hungerCondition(
+        "below_or_equal",
+        8.0
+)
+```
+
+Minecraft hunger ranges from `0` to `20`.
+
+### Air
+
+Evaluates against the player's remaining air supply.
+
+Example:
+
+```java
+LetHimYapApi.airCondition(
+        "below_or_equal",
+        120.0
+)
+```
+
+Useful for drowning or suffocation dialogue.
+
+## Mods: Source Conditions
+
+This is where the real meat and potatoes are. For most compat mods, use source-number conditions.
+
+### Register a source:
+
+```java
+LetHimYapApi.registerNumberConditionSource(
+        "mymod:condition",                                // String sourceId
+        player -> (double) MyModApi.getCondition(player)  // Function<ServerPlayer, Double> provider
 );
 ```
 
 Parameters:
 
 ```text
-String id
-The unique pool ID.
+String sourceId
+    Unique namespaced identifier for the source.
 
-String group
-The pool group used for tier comparison.
-
-int tier
-The severity tier within the group.
-
-int weight
-Weighted selection chance relative to other pools.
-
-boolean important
-Whether this pool can become last words.
-
-boolean forcedOnly
-Whether this pool can only trigger through forced dialogue calls.
-
-String nbtPath
-The NBT path to read from the player.
-
-String compare
-The comparison type used against the NBT value.
-
-float value
-The comparison value.
+Function<ServerPlayer, Double> provider
+    Runtime callback used whenever Let Him Yap evaluates dialogue pools.
 ```
 
-Supported comparisons:
+The callback should return the current numeric value for that player.
 
-```text
-below
-above
-equal
-not_equal
+If you want `true`/`false` values, turn them into a value of `1.0` or `0.0` respectively, then simply check if it's equal to `1.0`.
+
+### Why are pools no longer NBT-based?
+
+Unlike older NBT-based integrations, condition sources do not store temporary compatibility values in persistent player data.
+
+Instead, Let Him Yap requests the value directly from the provider whenever dialogue pools are evaluated. This avoids storing temporary compatibility values in player NBT.
+
+## NBT Conditions
+
+NBT conditions are still supported, but they are now just one condition type.
+
+```java
+LetHimYapApi.registerConditionPool(
+        "mymod.sanity.low",
+        "mymod.sanity",
+        1,
+        20,
+        true,
+        false,
+        PoolConditionMode.AND,
+        LetHimYapApi.nbtNumberCondition(
+                "ForgeData.mymod_sanity",
+                "below_or_equal",
+                25.0
+        )
+);
 ```
+
+Use NBT conditions when the target value already exists in player NBT.
+
+Do not create fake NBT values just for Let Him Yap unless there is no cleaner option.
+
+## Multiple Conditions
+
+Pools can now require multiple conditions.
+
+```java
+LetHimYapApi.registerConditionPool(
+        "mymod.cold_and_hungry",
+        "mymod.survival",
+        2,
+        30,
+        true,
+        false,
+        PoolConditionMode.AND,
+        LetHimYapApi.sourceNumberCondition(
+                "mymod:temperature",
+                "below_or_equal",
+                -20.0
+        ),
+        LetHimYapApi.hungerCondition(
+                "below_or_equal",
+                8.0
+        )
+);
+```
+
+## Condition Modes
+
+`PoolConditionMode.AND`
+
+All conditions must match.
+
+`PoolConditionMode.OR`
+
+At least one condition must match.
+
+`PoolConditionMode.XOR`
+
+Exactly one condition must match.
+
+If no mode is provided internally, `AND` is used.
+
+## Always Conditions
+
+Use an always condition for ambient or idle dialogue.
+
+```java
+LetHimYapApi.registerConditionPool(
+        "mymod.ambient.idle",
+        "mymod.ambient",
+        0,
+        2,
+        false,
+        false,
+        PoolConditionMode.AND,
+        LetHimYapApi.alwaysCondition()
+);
+```
+
+Give `always` pools low weight so they do not overwhelm contextual dialogue.
 
 ## Add Default Client Lines
 
@@ -905,20 +1069,30 @@ Whether dialogue with this priority can currently start.
 
 # Recommended Addon Pattern
 
-A simple compatibility addon usually does two things:
+A simple compatibility addon usually does three things:
 
 ```java
 public MyCompatMod() {
-    LetHimYapApi.registerNbtNumberPool(
+
+    LetHimYapApi.registerNumberConditionSource(
+            "mymod:condition",
+            player -> (double) MyModApi.getCondition(player)
+    );
+
+    LetHimYapApi.registerConditionPool(
             "mymod.condition.low",
             "mymod.condition",
             1,
             20,
             true,
             false,
-            "ForgeData.mymod.value",
-            "below",
-            25.0f
+            PoolConditionMode.AND,
+
+            LetHimYapApi.sourceNumberCondition(
+                    "mymod:condition",
+                    "below_or_equal",
+                    25.0
+            )
     );
 
     LetHimYapApi.registerClientDefaultLines(
@@ -931,73 +1105,16 @@ public MyCompatMod() {
 }
 ```
 
-## When A Mod Does Not Expose Useful NBT
-
-Some mods do not expose useful player data directly through persistent NBT.
-
-Instead, they may expose:
-
-* capabilities
-* attachment systems
-* managers
-* helper APIs
-* static getter methods
-
-In those cases, compat mods can still use Let Him Yap's generic dialogue pool system by exposing their own synchronized NBT values.
-
-Example workflow:
-
-1. Read the external mod's data using its API.
-2. Store a simplified value on the player using persistent NBT.
-3. Point Let Him Yap pools at that NBT path.
-
-Example:
-
-```java
-@SubscribeEvent
-public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-    if (event.phase != TickEvent.Phase.END) return;
-    if (!(event.player instanceof ServerPlayer player)) return;
-
-    float sanity = ExternalSanityApi.getSanity(player);
-
-    player.getPersistentData().putFloat(
-            "mymod_sanity",
-            sanity
-    );
-}
-```
-
-Then register a pool using that value:
-
-```java
-LetHimYapApi.registerNbtNumberPool(
-        "mymod.sanity.low",
-        "mymod.sanity",
-        1,
-        20,
-        true,
-        false,
-        "ForgeData.mymod_sanity",
-        "below",
-        25.0f
-);
-```
-
-This approach has several advantages:
-
-* keeps Let Him Yap integration simple
-* avoids custom pool condition systems
-* allows server-side pool overrides to work normally
-* keeps addon behavior compatible with future pool systems
-* allows debugging through normal NBT inspection tools
+This is the foundation of almost every compatibility mod or direct mod integration you can think of. It's designed to be able to be assembled in only a few minutes.
 
 ---
 
 # Best Practices
 
 * Use namespaced pool IDs.
+* Use namespaced source IDs.
 * Use namespaced suppression keys.
+* Prefer condition sources over temporary NBT syncing.
 * Prefer `forceDialoguePool` over `forceSpeech`.
 * Use `YapPriority.CRITICAL` sparingly.
 * Use hard blacklists only when necessary.
