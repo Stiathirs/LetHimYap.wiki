@@ -67,153 +67,93 @@ Operator-only debug and testing commands.
 These commands are mainly intended for:
 
 * testing dialogue pools
-* testing condition systems
 * debugging addon behavior
-* debugging condition sources
 * scripting
 * datapacks
 * development
 
-## `reload`
-
-Reloads Let Him Yap runtime configs.
-
-```mcfunction
-/yap-debug reload
-```
-
-This reloads:
-
-* server message config
-* client dialogue config
-* server pool overrides
-
-Useful when testing:
-
-* new pools
-* condition changes
-* pool overrides
-* addon integrations
-* dialogue tweaks
-
-without restarting the game.
-
-## `pools`
-
-Lists all registered dialogue pool IDs.
-
-```mcfunction
-/yap-debug pools
-```
-
-This includes:
-
-* built-in pools
-* addon pools
-* compatibility mod pools
-* runtime-registered pools
-
-Useful for:
-
-* addon debugging
-* datapack development
-* testing pool names
-* verifying addon registration
-
-## `availablepools`
-
-Lists all currently eligible dialogue pools for the executing player.
-
-```mcfunction
-/yap-debug availablepools
-```
-
-This evaluates the player's current state and displays:
-
-* matching pools
-* pool weights
-* tier selection results
-
-Useful for debugging:
-
-* condition logic
-* pool weighting
-* addon integrations
-* runtime condition sources
-* tier conflicts
-
 ## `trigger`
 
-Triggers a dialogue pool on yourself.
+Triggers the normal dialogue selection process for yourself.
 
 ```mcfunction
-/yap-debug trigger <pool>
+/yap-debug trigger
 ```
 
-Example:
+This does not target a specific pool.
 
-```mcfunction
-/yap-debug trigger health.near_death
-```
+Instead, it asks the server to choose from whatever pools are currently available for you, using the same pool selection logic used by normal gameplay.
 
-The client selects a random line from that pool.
+Useful for testing:
+
+* current pool eligibility
+* pool weights
+* pool tiers
+* condition behavior
+* ambient/random dialogue selection
 
 ## `trigger_player`
 
-Triggers a dialogue pool on another player.
+Triggers the normal dialogue selection process for another player.
 
 ```mcfunction
-/yap-debug trigger_player <player> <pool>
+/yap-debug trigger_player <player>
 ```
 
 Example:
 
 ```mcfunction
-/yap-debug trigger_player Steve damage.fire
+/yap-debug trigger_player Steve
 ```
+
+This asks the server to choose from whatever pools are currently available for that player.
 
 ## `force`
 
-Forces an exact dialogue line on yourself.
+Forces a dialogue selection from a specific pool on yourself.
 
 ```mcfunction
-/yap-debug force <message>
+/yap-debug force <pool>
 ```
 
 Example:
 
 ```mcfunction
-/yap-debug force Something feels wrong here...
+/yap-debug force health.near_death
 ```
 
-This bypasses client-side pool selection.
+The client selects a random line from the given pool ID.
+
+This is useful for testing whether a specific pool exists and has client-side dialogue lines.
 
 ## `force_player`
 
-Forces an exact dialogue line on another player.
+Forces a dialogue selection from a specific pool on another player.
 
 ```mcfunction
-/yap-debug force_player <player> <message>
+/yap-debug force_player <player> <pool>
 ```
 
 Example:
 
 ```mcfunction
-/yap-debug force_player Alex Get behind me!
+/yap-debug force_player Alex damage.fire
 ```
+
+The target player's client selects a random line from the given pool ID.
 
 ## `force_pain`
 
-Forces pain-priority dialogue.
+Forces a dialogue selection from a specific pool as though through a damage event.
 
 ```mcfunction
-/yap-debug force_pain <message>
+/yap-debug force_pain <pool>
 ```
 
 Example:
 
 ```mcfunction
-/yap-debug force_pain IT BURNS!
+/yap-debug force_pain damage.fire
 ```
 
 This uses pain interruption behavior.
@@ -224,6 +164,7 @@ Useful for testing:
 * fear yelps
 * interruption logic
 * priority behavior
+* last words behavior
 
 ## `say`
 
@@ -251,11 +192,57 @@ This command is mainly useful for:
 * screenshots
 * debugging rendering behavior
 
+## `pools`
+
+Lists registered pool IDs.
+
+```mcfunction
+/yap-debug pools
+```
+
+Useful for checking whether built-in, addon, or compatibility pools were registered correctly.
+
+## `availablepools`
+
+Lists the pools that are currently eligible for you.
+
+```mcfunction
+/yap-debug availablepools
+```
+
+This shows the pool IDs and weights that could be selected if normal dialogue triggered right now.
+
+Useful for debugging:
+
+* condition matching
+* pool overrides
+* weights
+* tiers
+* source conditions
+* addon pools
+
+## `reload`
+
+Reloads server-side Let Him Yap configs.
+
+```mcfunction
+/yap-debug reload
+```
+
+This reloads:
+
+```text
+config/lethimyap/server_messages.toml
+config/lethimyap/server_pool_overrides.toml
+```
+
+Client dialogue config reloads automatically when edited.
+
 ---
 
 # Pool IDs
 
-Most debug commands use pool IDs.
+Many debug commands use pool IDs.
 
 Examples:
 
@@ -273,31 +260,6 @@ Addon mods may add their own pools dynamically.
 
 ---
 
-# Runtime Pool Evaluation
-
-`/yap-debug availablepools` evaluates pools using the same runtime systems used by normal gameplay.
-
-That includes:
-
-* pool conditions
-* tier filtering
-* weights
-* suppression checks
-* forced-only checks
-* condition sources
-* addon-registered conditions
-
-This makes it especially useful for debugging compatibility addons.
-
-Example uses:
-
-* checking temperature pools
-* checking thirst systems
-* verifying sanity integrations
-* debugging custom condition sources
-
----
-
 # Notes
 
 * `/yap` is client-side.
@@ -306,4 +268,3 @@ Example uses:
 * `/yap` respects player dialogue color preferences.
 * `/yap-debug say` intentionally ignores player color preferences.
 * Forced dialogue still obeys interruption rules unless using sufficiently high priority.
-* `availablepools` only shows pools currently valid for that player state.
