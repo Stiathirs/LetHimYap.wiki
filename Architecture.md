@@ -100,6 +100,82 @@ without hardcoding dialogue lines into gameplay logic.
 
 ---
 
+# Pool Conditions
+
+Dialogue pools now use a unified condition system.
+
+Pools can contain:
+
+* one condition
+* multiple conditions
+* no conditions at all
+
+Conditions can be combined using:
+
+```text
+AND
+OR
+XOR
+```
+
+Examples:
+
+```text
+health below 40%
+AND
+hunger below 8
+```
+
+or:
+
+```text
+temperature high
+OR
+thirst high
+```
+
+This allows complex contextual dialogue behavior without hardcoded special-case logic.
+
+---
+
+# Condition Sources
+
+Condition sources are the preferred modern addon integration system.
+
+Instead of storing temporary compatibility values into synchronized player NBT, addons can expose runtime values directly through lightweight provider callbacks.
+
+Example:
+
+```java
+LetHimYapApi.registerNumberConditionSource(
+        "mymod:sanity",
+        player -> (double) SanityApi.getSanity(player)
+);
+```
+
+Pools can then evaluate directly against those values:
+
+```java
+LetHimYapApi.sourceNumberCondition(
+        "mymod:sanity",
+        "below_or_equal",
+        25.0
+)
+```
+
+This approach:
+
+* avoids unnecessary NBT syncing
+* avoids cluttering persistent player data
+* keeps runtime values authoritative
+* simplifies compatibility addons
+* reduces synchronization overhead
+* allows cleaner future expansion
+
+NBT conditions are still fully supported when appropriate.
+
+---
+
 # Pool Groups and Tiers
 
 Normal dialogue pools are grouped internally.
@@ -180,6 +256,9 @@ These use:
 The server handles:
 
 * dialogue conditions
+* pool evaluation
+* condition evaluation
+* runtime condition sources
 * timing
 * cooldowns
 * priorities
@@ -444,6 +523,7 @@ Pools are registered dynamically at runtime.
 This means addon mods can:
 
 * add new dialogue systems
+* add new condition sources
 * add new damage reactions
 * merge into existing pools
 * contribute default dialogue lines
