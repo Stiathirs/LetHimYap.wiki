@@ -305,8 +305,8 @@ Example:
 
 ```java
 LetHimYapApi.healthPercentCondition(
-        "below_or_equal",
-        40.0
+        "below_or_equal",  // String compare
+        40.0               // double value
 )
 ```
 
@@ -320,8 +320,8 @@ Example:
 
 ```java
 LetHimYapApi.healthCondition(
-        "below_or_equal",
-        8.0
+        "below_or_equal",  // String compare
+        8.0                // double value
 )
 ```
 
@@ -335,8 +335,8 @@ Example:
 
 ```java
 LetHimYapApi.hungerCondition(
-        "below_or_equal",
-        8.0
+        "below_or_equal",  // String compare
+        8.0                // double value
 )
 ```
 
@@ -350,18 +350,18 @@ Example:
 
 ```java
 LetHimYapApi.airCondition(
-        "below_or_equal",
-        120.0
+        "below_or_equal",  // String compare
+        120.0              // double value
 )
 ```
 
-Useful for drowning or suffocation dialogue.
+Useful for drowning or suffocation dialogue. Vanilla 
 
 ## Mods: Source Conditions
 
 This is where the real meat and potatoes are. For most compat mods, use source-number conditions.
 
-### Register a source:
+### Register a source
 
 ```java
 LetHimYapApi.registerNumberConditionSource(
@@ -380,6 +380,18 @@ Function<ServerPlayer, Double> provider
     Runtime callback used whenever Let Him Yap evaluates dialogue pools.
 ```
 
+Once you've registered your source, you can use it as a condition with `sourceNumberCondition`
+
+### Use the source in a condition
+
+```java
+LetHimYapApi.sourceNumberCondition(
+    "mymod:condition",  // String source
+    "below_or_equal",   // String compare
+    25.0                // double value
+)
+```
+
 The callback should return the current numeric value for that player.
 
 If you want `true`/`false` values, turn them into a value of `1.0` or `0.0` respectively, then simply check if it's equal to `1.0`.
@@ -395,23 +407,16 @@ Instead, Let Him Yap requests the value directly from the provider whenever dial
 NBT conditions are still supported, but they are now just one condition type.
 
 ```java
-LetHimYapApi.registerConditionPool(
-        "mymod.sanity.low",
-        "mymod.sanity",
-        1,
-        20,
-        true,
-        false,
-        PoolConditionMode.AND,
-        LetHimYapApi.nbtNumberCondition(
-                "ForgeData.mymod_sanity",
-                "below_or_equal",
-                25.0
-        )
-);
+LetHimYapApi.nbtNumberCondition(
+    "Root.ForgeData.mymod_sanity",  // String nbtPath
+    "below_or_equal",               // String compare
+    25.0                            // double value
+)
 ```
 
 Use NBT conditions when the target value already exists in player NBT.
+
+Make sure to start NBT paths with `Root.`
 
 Do not create fake NBT values just for Let Him Yap unless there is no cleaner option.
 
