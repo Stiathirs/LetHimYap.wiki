@@ -53,6 +53,76 @@ dependencies {
 
 ---
 
+# Required Imports
+
+Most addon integrations will need these imports:
+
+```java
+import com.lethimyap.api.LetHimYapApi;
+import com.lethimyap.messages.PoolConditionMode;
+import com.lethimyap.messages.YapPriority;
+```
+
+Optional Forge utility import for optional compatibility loading:
+
+```java
+import net.minecraftforge.fml.ModList;
+```
+
+## What These Are Used For
+
+### `LetHimYapApi`
+
+Main public API entrypoint.
+
+Used for:
+
+* registering pools
+* registering condition sources
+* forcing dialogue
+* suppression
+* slowdown
+* adrenaline
+* damage pools
+* fear utilities
+
+### `PoolConditionMode`
+
+Controls how multiple pool conditions are combined.
+
+Examples:
+
+```java
+PoolConditionMode.AND
+PoolConditionMode.OR
+PoolConditionMode.XOR
+```
+
+### `YapPriority`
+
+Controls interruption priority.
+
+Examples:
+
+```java
+YapPriority.NORMAL
+YapPriority.EVENT
+YapPriority.PAIN
+YapPriority.CRITICAL
+```
+
+### `ModList`
+
+Used for optional compatibility loading.
+
+Example:
+
+```java
+if (ModList.get().isLoaded("lethimyap")) {
+    LetHimYapCompat.init();
+}
+```
+
 # Basic Concepts
 
 ## Pool ID
