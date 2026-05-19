@@ -411,9 +411,7 @@ mymod:cutscene
 mymod:stunned
 ```
 
----
-
-# Why Suppressions Are Keyed
+## Why are suppressions keyed?
 
 Multiple mods may suppress dialogue simultaneously.
 
