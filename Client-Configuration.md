@@ -14,6 +14,25 @@ All client configuration is stored in:
 config/lethimyap/client_dialogue.toml
 ```
 
+
+You can open the file directly from ingame. Run
+
+```mcfunction
+/yap-config client
+```
+
+for a link to open the client config.
+
+
+Servers may add content through datapacks. Run
+
+```mcfunction
+/yap-config server
+```
+
+for a link to open the file containing the respective dialogues. The rest of this page will go over the things you'll see in the regular client config, but editing datapack dialogues is exactly the same.
+
+
 Client configs are entirely local to each player.
 
 Servers do **not** control:
