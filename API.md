@@ -721,6 +721,42 @@ Use this only when allowing generic damage dialogue would break your addon behav
 
 ---
 
+# Disabling Built-In Dialogue Pools
+
+Some mods may change how core mechanics of the game work. As such, there's some methods you can call during initialization to forcefully disable respective pools.
+
+## Disable Built-In Health Pools
+
+Disables Let Him Yap's default vanilla health dialogue pools.
+
+Useful for mods that replace vanilla health systems, such as FirstAid.
+
+```java
+LetHimYapApi.disableDefaultHealthPools();
+```
+
+## Disable Built-In Hunger Pools
+
+Disables Let Him Yap's default vanilla hunger dialogue pools.
+
+Useful for mods that replace or heavily alter vanilla hunger behavior.
+
+```java
+LetHimYapApi.disableDefaultHungerPools();
+```
+
+## Disable Built-In Air Pools
+
+Disables Let Him Yap's default vanilla air/drowning dialogue pools.
+
+Useful for mods that replace vanilla air or breathing systems.
+
+```java
+LetHimYapApi.disableDefaultAirPools();
+```
+
+---
+
 # Dialogue Suppression
 
 Dialogue suppression prevents a player from speaking.
