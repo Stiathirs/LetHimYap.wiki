@@ -35,8 +35,6 @@ Players can react to:
 
 …and more.
 
----
-
 ## Typewriter Dialogue Rendering
 
 Dialogue appears gradually using a configurable typewriter effect.
@@ -50,8 +48,6 @@ Speech speed dynamically changes based on:
 
 When underwater, dialogue becomes obscured to simulate muffled, garbled speech. This is negated by a helmet enchanted with Aqua Affinity, or if the player has the Water Breathing effect.
 
----
-
 ## Floating Overhead Speech
 
 Dialogue appears:
@@ -61,8 +57,6 @@ Dialogue appears:
 * on the death screen as "last words"
 
 Rendering behavior is highly configurable client-side.
-
----
 
 ## Fully Customizable Dialogue
 
@@ -78,8 +72,6 @@ through:
 ```text
 config/lethimyap/client_dialogue.toml
 ```
-
-
 
 ---
 
@@ -102,8 +94,6 @@ through:
 config/lethimyap/server_messages.toml
 ```
 
-
-
 ---
 
 # Pool Overrides
@@ -123,9 +113,29 @@ through:
 config/lethimyap/server_pool_overrides.toml
 ```
 
-
-
 This system works automatically with addon mods.
+
+---
+
+# Datapack Runtime Dialogue
+
+Let Him Yap includes a runtime dialogue framework for datapacks and command systems.
+
+Datapacks can:
+
+* register runtime dialogue pools
+* add conditional dialogue
+* add custom dialogue lines
+* create immersive scripted events
+* synchronize multiplayer dialogue profiles
+
+through:
+
+```mcfunction
+/yap-runtime
+```
+
+Runtime dialogue lines are stored separately per server/world to preserve player customization across different servers and modpacks.
 
 ---
 
