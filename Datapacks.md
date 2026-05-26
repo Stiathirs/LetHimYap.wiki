@@ -16,6 +16,18 @@ Note that runtime pools aren't as powerful as modded pools. If you need more adv
 
 ---
 
+# How do clients modify the dialogues?
+
+Players can modify the dialogues provided by the datapack. They can run
+
+```mcfunction
+/yap-config server
+```
+
+for a link to open the file containing the respective dialogues.
+
+---
+
 # Runtime Pools
 
 Runtime pools are temporary server-side dialogue pools created through commands.
