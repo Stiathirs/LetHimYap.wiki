@@ -172,12 +172,23 @@ Example:
 Multiple lines can be added:
 
 ```mcfunction
-yap-runtime line add mypack.slot.slot6 I switched to slot 7.
+/yap-runtime line add mypack.slot.slot6 I switched to slot 7.
 yap-runtime line add mypack.slot.slot6 This slot feels lucky.
 yap-runtime line add mypack.slot.slot6 I've selected the seventh slot. I feel lucky.
 ```
 
 Clients randomly select from these lines.
+
+
+## Bonus Tip!
+
+Remember that you can always use
+
+```mcfunction
+/yap-debug force_player <player> <poolId>
+```
+
+to forcefully trigger dialogue. Useful for events in an adventure map.
 
 ---
 
