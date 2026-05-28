@@ -575,6 +575,104 @@ These lines are added to `client_dialogue.toml` if the pool does not already exi
 
 Multiple mods can contribute lines to the same pool.
 
+## Set Pool Cooldowns
+
+Pool cooldowns control how often a dialogue pool can be selected.
+
+```java
+LetHimYapApi.setPoolCooldowns(
+        "mymod.ambient.idle",  // String poolId
+        6000,                  // int cooldownMinTicks
+        12000,                 // int cooldownMaxTicks
+        0,                     // int forcedCooldownMinTicks
+        0                      // int forcedCooldownMaxTicks
+);
+```
+
+Parameters:
+
+```text
+String poolId
+The pool ID to configure cooldowns for.
+
+int cooldownMinTicks
+Minimum cooldown after this pool is selected through normal random dialogue.
+
+int cooldownMaxTicks
+Maximum cooldown after this pool is selected through normal random dialogue.
+
+int forcedCooldownMinTicks
+Minimum cooldown after this pool is selected through forced dialogue.
+
+int forcedCooldownMaxTicks
+Maximum cooldown after this pool is selected through forced dialogue.
+```
+
+Normal cooldowns apply to regular random dialogue selection.
+
+Forced cooldowns apply only to forced pool dialogue.
+
+These cooldowns do not interact with each other.
+
+Higher-tier pools within the same group may bypass lower-tier cooldowns.
+
+Example:
+
+```java
+LetHimYapApi.registerConditionPool(
+        "mymod.ambient.idle",
+        "mymod.ambient",
+        0,
+        2,
+        false,
+        false,
+        PoolConditionMode.AND,
+        LetHimYapApi.alwaysCondition()
+);
+
+LetHimYapApi.setPoolCooldowns(
+        "mymod.ambient.idle",
+        6000,
+        12000,
+        0,
+        0
+);
+
+LetHimYapApi.registerClientDefaultLines(
+        "mymod.ambient.idle",
+        "I wonder what I should do next...",
+        "It's quiet. Too quiet.",
+        "I should keep moving."
+);
+```
+
+This makes the ambient pool wait between `6000` and `12000` ticks before it can be selected normally again.
+
+That is roughly `5` to `10` minutes.
+
+Forced cooldowns are useful for pools that may be triggered directly by events:
+
+```java
+LetHimYapApi.setPoolCooldowns(
+        "mymod.event.warning",
+        3600,
+        3600,
+        100,
+        100
+);
+```
+
+This gives the pool:
+
+```text
+normal cooldown = 3600 ticks
+forced cooldown = 100 ticks
+```
+
+Values below `0` are treated as `0`.
+
+Maximum values below minimum values are automatically raised to the minimum value.
+
 ---
 
 # Damage Pools
