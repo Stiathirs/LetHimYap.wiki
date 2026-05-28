@@ -192,6 +192,79 @@ to forcefully trigger dialogue. Useful for events in an adventure map.
 
 ---
 
+# Runtime Pool Cooldowns
+
+Runtime datapack pools can optionally define cooldown ranges.
+
+Cooldown-aware runtime commands:
+
+```mcfunction
+/yap-runtime pool always_cooldown ...
+/yap-runtime pool nbt_number_cooldown ...
+```
+
+These behave the same as the normal runtime pool commands, but additionally let you configure
+
+* normal dialogue cooldowns
+* forced dialogue cooldowns
+
+from their default values.
+
+## `always_cooldown`
+
+Registers an always-valid runtime pool with custom cooldowns.
+
+```mcfunction
+/yap-runtime pool always_cooldown <id> <group> <tier> <weight> <important> <forcedOnly> <cooldownMinTicks> <cooldownMaxTicks> <forcedCooldownMinTicks> <forcedCooldownMaxTicks>
+```
+
+Example:
+
+```mcfunction
+/yap-runtime pool always_cooldown mypack.ambient.idle mypack.ambient 0 2 false false 6000 12000 0 0
+```
+
+This creates an ambient pool with:
+
+```text
+normal cooldown = 6000-12000 ticks
+forced cooldown = disabled
+```
+
+## `nbt_number_cooldown`
+
+Registers an NBT-number condition pool with custom cooldowns.
+
+```mcfunction
+/yap-runtime pool nbt_number_cooldown <id> <group> <tier> <weight> <important> <forcedOnly> <nbtPath> <compare> <value> <cooldownMinTicks> <cooldownMaxTicks> <forcedCooldownMinTicks> <forcedCooldownMaxTicks>
+```
+
+Example:
+
+```mcfunction
+/yap-runtime pool nbt_number_cooldown mypack.sanity.low mypack.sanity 1 20 true false ForgeData.mypack_sanity below 25 3600 7200 0 0
+```
+
+This creates a sanity dialogue pool with a random cooldown between:
+
+```text
+3-6 minutes
+```
+
+after normal selection.
+
+## Cooldown Behavior
+
+Normal cooldowns apply to random dialogue selection.
+
+Forced cooldowns apply only to forced dialogue.
+
+These cooldowns don't interact with each other.
+
+Higher-tier pools within the same group may bypass lower-tier cooldowns.
+
+---
+
 # Multiplayer Dialogue Profiles
 
 Runtime dialogue lines are stored separately from the player's global dialogue config.
