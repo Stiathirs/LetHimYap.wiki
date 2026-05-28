@@ -221,6 +221,69 @@ Useful for debugging:
 * source conditions
 * addon pools
 
+## `damagepools`
+
+Lists registered damage reaction pools.
+
+```mcfunction
+/yap-debug damagepools
+```
+
+This shows registered damage pools and their current settings.
+
+Useful for debugging:
+
+* damage reaction registration
+* minimum damage values
+* trigger chances
+* excluded damage types
+* exclusive damage types
+
+## `poolstatus`
+
+Lists detailed pool status for yourself.
+
+```mcfunction
+/yap-debug poolstatus
+```
+
+This shows all registered normal pools, including whether they match your current state and whether cooldowns allow them to trigger.
+
+Useful for debugging:
+
+* condition matching
+* cooldown behavior
+* group cooldowns
+* pool tiers
+* forced-only pools
+* pool overrides
+
+## `clearcooldowns`
+
+Clears your Let Him Yap pool cooldowns.
+
+```mcfunction
+/yap-debug clearcooldowns
+```
+
+Useful for testing dialogue cooldown behavior without waiting for cooldowns to expire naturally.
+
+## `clearcooldowns_player`
+
+Clears another player's Let Him Yap pool cooldowns.
+
+```mcfunction
+/yap-debug clearcooldowns_player <player>
+```
+
+Example:
+
+```mcfunction
+/yap-debug clearcooldowns_player Steve
+```
+
+Useful for testing another player's dialogue cooldown behavior.
+
 ## `reload`
 
 Reloads server-side Let Him Yap configs.
