@@ -39,7 +39,7 @@ Add Let Him Yap to `dependencies`:
 
 ```gradle
 dependencies {
-    implementation fg.deobf("curse.maven:let-him-yap-1544173:8147460")
+    implementation fg.deobf("curse.maven:let-him-yap-1544173:8158398")
 }
 ```
 
@@ -47,7 +47,7 @@ Once your mod is ready for release, you may use compileOnly instead.
 
 ```gradle
 dependencies {
-    compileOnly fg.deobf("curse.maven:let-him-yap-1544173:8147460")
+    compileOnly fg.deobf("curse.maven:let-him-yap-1544173:8158398")
 }
 ```
 
