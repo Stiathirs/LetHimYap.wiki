@@ -19,8 +19,6 @@ Main API class:
 com.lethimyap.api.LetHimYapApi
 ```
 
----
-
 # Adding Let Him Yap as a Dependency
 
 ## CurseMaven
@@ -39,7 +37,7 @@ Add Let Him Yap to `dependencies`:
 
 ```gradle
 dependencies {
-    implementation fg.deobf("curse.maven:let-him-yap-1544173:8158398")
+    implementation fg.deobf("curse.maven:let-him-yap-1544173:8215168")
 }
 ```
 
@@ -47,11 +45,9 @@ Once your mod is ready for release, you may use compileOnly instead.
 
 ```gradle
 dependencies {
-    compileOnly fg.deobf("curse.maven:let-him-yap-1544173:8158398")
+    compileOnly fg.deobf("curse.maven:let-him-yap-1544173:8215168")
 }
 ```
-
----
 
 # Required Imports
 
@@ -166,8 +162,6 @@ Use `pain = true` for:
 * panic reactions
 * sudden danger
 
----
-
 # Dialogue Priority
 
 Dialogue priority controls interruption behavior.
@@ -188,8 +182,6 @@ NORMAL < EVENT < PAIN < CRITICAL
 Lower-priority dialogue cannot interrupt higher-priority dialogue.
 
 Same-priority dialogue can replace same-priority dialogue.
-
----
 
 # Forcing Dialogue
 
@@ -321,34 +313,126 @@ Controls interruption behavior and whether this dialogue can replace existing di
 
 Use `YapPriority.CRITICAL` sparingly. It can interrupt anything.
 
----
+# Registering Dialogue Pools
 
-# Registering Condition Pools
-
-`registerNbtNumberPool(...)` and `registerSourceNumberPool(...)` have been deprecated.
-
-Use `registerConditionPool(...)` instead.
-
-This is the preferred way for addons to add dialogue pools.
+The recommended way to register dialogue pools is the builder-style API:
 
 ```java
-LetHimYapApi.registerConditionPool(
-        "mymod.condition.low",                 // String id
-        "mymod.condition",                     // String group
-        1,                                    // int tier
-        20,                                   // int weight
-        true,                                 // boolean important
-        false,                                // boolean forcedOnly
-        PoolConditionMode.AND,                // PoolConditionMode conditionMode
-        LetHimYapApi.sourceNumberCondition(
-                "mymod:condition",            // String source
-                "below_or_equal",             // String compare
-                25.0                          // double value
+LetHimYapApi.pool("mymod.condition.low")
+        .group("mymod.condition")
+        .tier(1)
+        .weight(20)
+        .important(true)
+        .forcedOnly(false)
+        .conditionMode(PoolConditionMode.AND)
+        .condition(LetHimYapApi.sourceNumberCondition(
+                "mymod:condition",
+                "below_or_equal",
+                25.0
+        ))
+        .cooldowns(3600, 7200)
+        .forcedCooldowns(0, 0)
+        .defaultLines(
+                "Something feels off...",
+                "I don't feel right."
         )
-);
+        .register();
 ```
 
-## Compare Modes
+Pool builders intentionally fail safely.
+
+Invalid values are automatically corrected where possible and will generate warnings in the log explaining the resulting behavior.
+
+## Builder Methods
+
+```text
+pool(String id)
+Creates a new pool builder for the given pool ID.
+
+group(String group)
+Sets the pool group. Pools in the same group use tier comparison and group cooldown behavior.
+
+tier(int tier)
+Sets the pool tier. Higher tiers override lower matching tiers within the same group.
+
+weight(int weight)
+Sets random selection weight. A weight of 0 prevents normal random selection.
+
+important(boolean important)
+Controls whether dialogue from this pool can become last words.
+
+forcedOnly(boolean forcedOnly)
+Prevents the pool from being selected randomly. Forced-only pools must be triggered directly.
+
+conditionMode(PoolConditionMode mode)
+Controls how multiple conditions are combined.
+
+condition(PoolCondition condition)
+Adds one condition.
+
+conditions(PoolCondition... conditions)
+Adds multiple conditions.
+
+cooldowns(int minTicks, int maxTicks)
+Sets the normal random-selection cooldown range.
+
+forcedCooldowns(int minTicks, int maxTicks)
+Sets the forced-dialogue cooldown range.
+
+defaultLines(String... lines)
+Registers default client-side dialogue lines for this pool.
+
+register()
+Builds and registers the pool.
+```
+
+## Builder Defaults
+
+If a setter is not called, Let Him Yap will automatically use the following defaults:
+
+```text
+group                 = pool ID
+tier                  = 0
+weight                = 10
+important             = true
+forcedOnly            = false
+conditionMode         = AND
+
+cooldownMinTicks      = 3600
+cooldownMaxTicks      = 3600
+
+forcedCooldownMinTicks = 0
+forcedCooldownMaxTicks = 0
+```
+
+Example:
+
+```java
+LetHimYapApi.pool("mymod.example")
+        .register();
+```
+
+Internally behaves similarly to:
+
+```java
+LetHimYapApi.pool("mymod.example")
+        .group("mymod.example")
+        .tier(0)
+        .weight(10)
+        .important(true)
+        .forcedOnly(false)
+        .conditionMode(PoolConditionMode.AND)
+        .cooldowns(3600, 3600)
+        .forcedCooldowns(0, 0)
+        .register();
+```
+
+A warning may be logged when certain defaults are used automatically.
+
+This is intended to help addon developers avoid accidentally creating pools that behave differently than expected.
+
+
+# Compare Modes
 
 All built-in condition helpers support the standard compare modes:
 
@@ -361,82 +445,76 @@ equal
 not_equal
 ```
 
-## Built-In Vanilla Condition Helpers
+# Built-In Vanilla Condition Helpers
 
 Let Him Yap includes several built-in helper methods for common vanilla conditions.
 
 These are the same condition types used internally by the mod itself.
 
-### Health Percentage
+## Health Percentage
 
 Evaluates against the player's current health percentage.
 
-Example:
-
 ```java
 LetHimYapApi.healthPercentCondition(
-        "below_or_equal",  // String compare
-        40.0               // double value
+        "below_or_equal",
+        40.0
 )
 ```
 
 A value of `40.0` means `40%` health.
 
-### Raw Health
+## Raw Health
 
 Evaluates against the player's current health value directly.
 
-Example:
-
 ```java
 LetHimYapApi.healthCondition(
-        "below_or_equal",  // String compare
-        8.0                // double value
+        "below_or_equal",
+        8.0
 )
 ```
 
 A value of `8.0` equals `4` hearts.
 
-### Hunger
+## Hunger
 
 Evaluates against the player's food level.
 
-Example:
-
 ```java
 LetHimYapApi.hungerCondition(
-        "below_or_equal",  // String compare
-        8.0                // double value
+        "below_or_equal",
+        8.0
 )
 ```
 
 Minecraft hunger ranges from `0` to `20`.
 
-### Air
+## Air
 
 Evaluates against the player's remaining air supply.
 
-Example:
-
 ```java
 LetHimYapApi.airCondition(
-        "below_or_equal",  // String compare
-        120.0              // double value
+        "below_or_equal",
+        120.0
 )
 ```
 
-Useful for drowning or suffocation dialogue. Vanilla 
+Useful for drowning or suffocation dialogue.
 
-## Mods: Source Conditions
+# Source Conditions
 
-This is where the real meat and potatoes are. For most compat mods, use source-number conditions.
+For most compat mods, use source-number conditions.
 
-### Register a source
+Source conditions let Let Him Yap read values directly from your mod instead of requiring temporary NBT syncing.
+
+## Register a Source
 
 ```java
 LetHimYapApi.registerNumberConditionSource(
-        "mymod:condition",                                // String sourceId
-        player -> (double) MyModApi.getCondition(player)  // Function<ServerPlayer, Double> provider
+        "mymod:condition",
+        player -> (double) MyModApi.getCondition(player)
 );
 ```
 
@@ -444,44 +522,54 @@ Parameters:
 
 ```text
 String sourceId
-    Unique namespaced identifier for the source.
+Unique namespaced identifier for the source.
 
 Function<ServerPlayer, Double> provider
-    Runtime callback used whenever Let Him Yap evaluates dialogue pools.
+Runtime callback used whenever Let Him Yap evaluates dialogue pools.
 ```
 
-Once you've registered your source, you can use it as a condition with `sourceNumberCondition`
-
-### Use the source in a condition
+## Use the Source in a Pool
 
 ```java
-LetHimYapApi.sourceNumberCondition(
-    "mymod:condition",  // String source
-    "below_or_equal",   // String compare
-    25.0                // double value
-)
+LetHimYapApi.pool("mymod.condition.low")
+        .group("mymod.condition")
+        .tier(1)
+        .weight(20)
+        .condition(LetHimYapApi.sourceNumberCondition(
+                "mymod:condition",
+                "below_or_equal",
+                25.0
+        ))
+        .defaultLines(
+                "Something feels off...",
+                "I don't feel right."
+        )
+        .register();
 ```
 
 The callback should return the current numeric value for that player.
 
-If you want `true`/`false` values, turn them into a value of `1.0` or `0.0` respectively, then simply check if it's equal to `1.0`.
+If you want `true`/`false` values, return `1.0` or `0.0`, then check if the value is equal to `1.0`.
 
-### Why are pools no longer NBT-based?
-
-Unlike older NBT-based integrations, condition sources do not store temporary compatibility values in persistent player data.
-
-Instead, Let Him Yap requests the value directly from the provider whenever dialogue pools are evaluated. This avoids storing temporary compatibility values in player NBT.
-
-## NBT Conditions
+# NBT Conditions
 
 NBT conditions are still supported, but they are now just one condition type.
 
 ```java
-LetHimYapApi.nbtNumberCondition(
-    "Root.ForgeData.mymod_sanity",  // String nbtPath
-    "below_or_equal",               // String compare
-    25.0                            // double value
-)
+LetHimYapApi.pool("mymod.sanity.low")
+        .group("mymod.sanity")
+        .tier(1)
+        .weight(20)
+        .condition(LetHimYapApi.nbtNumberCondition(
+                "Root.ForgeData.mymod_sanity",
+                "below_or_equal",
+                25.0
+        ))
+        .defaultLines(
+                "Something feels wrong...",
+                "I don't feel right."
+        )
+        .register();
 ```
 
 Use NBT conditions when the target value already exists in player NBT.
@@ -490,94 +578,95 @@ Make sure to start NBT paths with `Root.`
 
 Do not create fake NBT values just for Let Him Yap unless there is no cleaner option.
 
-## Multiple Conditions
+# Multiple Conditions
 
-Pools can now require multiple conditions.
+Pools can require multiple conditions.
 
 ```java
-LetHimYapApi.registerConditionPool(
-        "mymod.cold_and_hungry",
-        "mymod.survival",
-        2,
-        30,
-        true,
-        false,
-        PoolConditionMode.AND,
-        LetHimYapApi.sourceNumberCondition(
-                "mymod:temperature",
-                "below_or_equal",
-                -20.0
-        ),
-        LetHimYapApi.hungerCondition(
-                "below_or_equal",
-                8.0
+LetHimYapApi.pool("mymod.cold_and_hungry")
+        .group("mymod.survival")
+        .tier(2)
+        .weight(30)
+        .important(true)
+        .conditionMode(PoolConditionMode.AND)
+        .conditions(
+                LetHimYapApi.sourceNumberCondition(
+                        "mymod:temperature",
+                        "below_or_equal",
+                        -20.0
+                ),
+                LetHimYapApi.hungerCondition(
+                        "below_or_equal",
+                        8.0
+                )
         )
-);
+        .defaultLines(
+                "I'm freezing and starving...",
+                "I need warmth and food..."
+        )
+        .register();
 ```
 
 ## Condition Modes
 
-`PoolConditionMode.AND`
-
+```text
+PoolConditionMode.AND
 All conditions must match.
 
-`PoolConditionMode.OR`
-
+PoolConditionMode.OR
 At least one condition must match.
 
-`PoolConditionMode.XOR`
-
+PoolConditionMode.XOR
 Exactly one condition must match.
+```
 
 If no mode is provided internally, `AND` is used.
 
-## Always Conditions
+# Always Conditions
 
 Use an always condition for ambient or idle dialogue.
 
 ```java
-LetHimYapApi.registerConditionPool(
-        "mymod.ambient.idle",
-        "mymod.ambient",
-        0,
-        2,
-        false,
-        false,
-        PoolConditionMode.AND,
-        LetHimYapApi.alwaysCondition()
-);
+LetHimYapApi.pool("mymod.ambient.idle")
+        .group("mymod.ambient")
+        .tier(0)
+        .weight(2)
+        .important(false)
+        .condition(LetHimYapApi.alwaysCondition())
+        .cooldowns(6000, 12000)
+        .defaultLines(
+                "I wonder what I should do next...",
+                "It's quiet. Too quiet.",
+                "I should keep moving."
+        )
+        .register();
 ```
 
-Give `always` pools low weight so they do not overwhelm contextual dialogue.
+Give `always` pools low weight and longer cooldowns so they do not overwhelm contextual dialogue.
 
-## Add Default Client Lines
+# Existing Pool Modification
+
+Most integrations should configure cooldowns directly through the pool builder:
 
 ```java
-LetHimYapApi.registerClientDefaultLines(
-        "mymod.corruption.high",       // String poolId
-        "Something feels wrong...",    // String... lines
-        "I don't feel like myself.",
-        "My thoughts feel twisted..."
-);
+LetHimYapApi.pool("mymod.ambient.idle")
+        .group("mymod.ambient")
+        .tier(0)
+        .weight(2)
+        .condition(LetHimYapApi.alwaysCondition())
+        .cooldowns(6000, 12000)
+        .forcedCooldowns(0, 0)
+        .defaultLines(
+                "I wonder what I should do next...",
+                "It's quiet. Too quiet.",
+                "I should keep moving."
+        )
+        .register();
 ```
 
-Parameters:
-
-```text
-String poolId
-The pool ID these lines belong to.
-
-String... lines
-Default client dialogue lines for that pool.
-```
-
-These lines are added to `client_dialogue.toml` if the pool does not already exist.
-
-Multiple mods can contribute lines to the same pool.
+However, existing pools can also be modified after registration.
 
 ## Set Pool Cooldowns
-
-Pool cooldowns control how often a dialogue pool can be selected.
 
 ```java
 LetHimYapApi.setPoolCooldowns(
@@ -608,6 +697,12 @@ int forcedCooldownMaxTicks
 Maximum cooldown after this pool is selected through forced dialogue.
 ```
 
+Useful for:
+
+* modifying pools registered by another mod
+* modifying pools after registration
+* maintaining compatibility with older integrations
+
 Normal cooldowns apply to regular random dialogue selection.
 
 Forced cooldowns apply only to forced pool dialogue.
@@ -616,64 +711,138 @@ These cooldowns do not interact with each other.
 
 Higher-tier pools within the same group may bypass lower-tier cooldowns.
 
-Example:
-
-```java
-LetHimYapApi.registerConditionPool(
-        "mymod.ambient.idle",
-        "mymod.ambient",
-        0,
-        2,
-        false,
-        false,
-        PoolConditionMode.AND,
-        LetHimYapApi.alwaysCondition()
-);
-
-LetHimYapApi.setPoolCooldowns(
-        "mymod.ambient.idle",
-        6000,
-        12000,
-        0,
-        0
-);
-
-LetHimYapApi.registerClientDefaultLines(
-        "mymod.ambient.idle",
-        "I wonder what I should do next...",
-        "It's quiet. Too quiet.",
-        "I should keep moving."
-);
-```
-
-This makes the ambient pool wait between `6000` and `12000` ticks before it can be selected normally again.
-
-That is roughly `5` to `10` minutes.
-
-Forced cooldowns are useful for pools that may be triggered directly by events:
-
-```java
-LetHimYapApi.setPoolCooldowns(
-        "mymod.event.warning",
-        3600,
-        3600,
-        100,
-        100
-);
-```
-
-This gives the pool:
-
-```text
-normal cooldown = 3600 ticks
-forced cooldown = 100 ticks
-```
-
 Values below `0` are treated as `0`.
 
 Maximum values below minimum values are automatically raised to the minimum value.
 
----
+# Legacy Pool Registration
+
+The following methods still exist for compatibility, but new integrations should prefer `LetHimYapApi.pool(...)`.
+
+```java
+LetHimYapApi.registerConditionPool(...);
+```
+
+Deprecated, but not currently marked for removal.
+
+```java
+LetHimYapApi.registerSourceNumberPool(...);
+LetHimYapApi.registerNbtNumberPool(...);
+```
+
+Deprecated and marked for future removal.
+
+Use builder conditions instead:
+
+```java
+LetHimYapApi.pool("mymod.condition.low")
+        .group("mymod.condition")
+        .tier(1)
+        .weight(20)
+        .condition(LetHimYapApi.sourceNumberCondition(
+                "mymod:condition",
+                "below_or_equal",
+                25.0
+        ))
+        .defaultLines(
+                "Something feels off...",
+                "I don't feel right."
+        )
+        .register();
+```
+
+# Dialogue Placeholders
+
+Placeholders allow dialogue lines to contain dynamic server-resolved values.
+
+Example client line:
+
+```text
+"My {first_aid:limb_damaged} feels broken..."
+```
+
+When the player says the line, the server resolves the placeholder before replicating the final dialogue.
+
+Example result:
+
+```text
+"My arm feels broken..."
+```
+
+## Register a Placeholder
+
+```java
+LetHimYapApi.registerPlaceholder(
+        "first_aid:limb_damaged",
+        player -> FirstAidCompat.getMostDamagedLimbName(player)
+);
+```
+
+Parameters:
+
+```text
+String id
+The namespaced placeholder ID.
+
+YapPlaceholderResolver resolver
+Server-side callback that returns the replacement value.
+```
+
+Resolver return values are converted to strings.
+
+This means placeholders may return:
+
+```text
+String
+int
+double
+boolean
+```
+
+or any other value with a useful `toString()` result.
+
+## Placeholder Format
+
+Placeholders are written with braces:
+
+```text
+{namespace:path}
+```
+
+Examples:
+
+```text
+{first_aid:limb_damaged}
+{mymod:temperature}
+{mymod:status}
+```
+
+Unknown placeholders are left unchanged.
+
+Null placeholder results are left unchanged.
+
+Placeholder replacement happens server-side before dialogue is truncated and replicated to other players.
+
+## Example
+
+```java
+LetHimYapApi.registerPlaceholder(
+        "mymod:health",
+        player -> Math.round(player.getHealth())
+);
+```
+
+Client dialogue line:
+
+```text
+"I only have {mymod:health} health left..."
+```
+
+Possible result:
+
+```text
+"I only have 6 health left..."
+```
 
 # Damage Pools
 
@@ -769,8 +938,6 @@ String... lines
 Default client dialogue lines for that pool.
 ```
 
----
-
 # Global Damage Blacklists
 
 Note that exclusive pools override these blacklists. This means you can exclude a damage source from all but (a) specific pool(s).
@@ -817,8 +984,6 @@ Server owners cannot remove them through `server_pool_overrides.toml`.
 
 Use this only when allowing generic damage dialogue would break your addon behavior.
 
----
-
 # Disabling Built-In Dialogue Pools
 
 Some mods may change how core mechanics of the game work. As such, there's some methods you can call during initialization to forcefully disable respective pools.
@@ -852,8 +1017,6 @@ Useful for mods that replace vanilla air or breathing systems.
 ```java
 LetHimYapApi.disableDefaultAirPools();
 ```
-
----
 
 # Dialogue Suppression
 
@@ -933,8 +1096,6 @@ ServerPlayer player
 The player to check.
 ```
 
----
-
 # Temporary Speech Slowdown
 
 Speech slowdown makes dialogue type out slower, then gradually return to normal.
@@ -1000,8 +1161,6 @@ String key
 The slowdown key to remove.
 ```
 
----
-
 # Adrenaline
 
 Adrenaline reduces typewriter slowdown.
@@ -1064,8 +1223,6 @@ The target player.
 double amount
 The exact adrenaline value to set.
 ```
-
----
 
 # Fear Events
 
@@ -1163,8 +1320,6 @@ The configured maximum fear event cooldown in ticks.
 
 Use this only when you need the configured cooldown duration, not the player's current cooldown state.
 
----
-
 ## Fear Event Example
 
 ```java
@@ -1186,8 +1341,6 @@ for (ServerPlayer player : level.players()) {
     LetHimYapApi.triggerFearEventCooldown(player);
 }
 ```
-
----
 
 # State Checks
 
@@ -1282,8 +1435,6 @@ boolean
 Whether dialogue with this priority can currently start.
 ```
 
----
-
 # Recommended Addon Pattern
 
 A simple compatibility addon usually does three things:
@@ -1296,41 +1447,50 @@ public MyCompatMod() {
             player -> (double) MyModApi.getCondition(player)
     );
 
-    LetHimYapApi.registerConditionPool(
-            "mymod.condition.low",
-            "mymod.condition",
-            1,
-            20,
-            true,
-            false,
-            PoolConditionMode.AND,
-
-            LetHimYapApi.sourceNumberCondition(
+    LetHimYapApi.pool("mymod.condition.low")
+            .group("mymod.condition")
+            .tier(1)
+            .weight(20)
+            .important(true)
+            .condition(LetHimYapApi.sourceNumberCondition(
                     "mymod:condition",
                     "below_or_equal",
                     25.0
+            ))
+            .cooldowns(3600, 7200)
+            .defaultLines(
+                    "Something feels off...",
+                    "I don't feel right."
             )
-    );
-
-    LetHimYapApi.registerClientDefaultLines(
-            "mymod.condition.low",
-            "Something feels off...",
-            "I don't feel right."
-    );
-
-    ...
+            .register();
 }
 ```
 
-This is the foundation of almost every compatibility mod or direct mod integration you can think of. It's designed to be able to be assembled in only a few minutes.
+This is the foundation of most compatibility mods and direct mod integrations.
 
----
+For more advanced integrations, addons can also register placeholders:
+
+```java
+LetHimYapApi.registerPlaceholder(
+        "mymod:condition_name",
+        player -> MyModApi.getWhateverCondition(player)
+);
+```
+
+Then client dialogue can use:
+
+```text
+"My {mymod:condition_name} feels wrong..."
+```
+
+This keeps dialogue customizable while allowing addon mods to provide dynamic values.
 
 # Best Practices
 
 * Use namespaced pool IDs.
 * Use namespaced source IDs.
 * Use namespaced suppression keys.
+* Use namespaced placeholder keys.
 * Prefer condition sources over temporary NBT syncing.
 * Prefer `forceDialoguePool` over `forceSpeech`.
 * Use `YapPriority.CRITICAL` sparingly.
