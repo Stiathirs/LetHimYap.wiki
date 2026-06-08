@@ -325,7 +325,7 @@ Use `YapPriority.CRITICAL` sparingly. It can interrupt anything.
 
 # Registering Condition Pools
 
-`registerNbtNumberPool(...)` has been removed.
+`registerNbtNumberPool(...)` and `registerSourceNumberPool(...)` have been deprecated.
 
 Use `registerConditionPool(...)` instead.
 
