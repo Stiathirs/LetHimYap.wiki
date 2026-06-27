@@ -717,20 +717,13 @@ Maximum values below minimum values are automatically raised to the minimum valu
 
 # Legacy Pool Registration
 
-The following methods still exist for compatibility, but new integrations should prefer `LetHimYapApi.pool(...)`.
+The following method still exists for compatibility, but new integrations should prefer `LetHimYapApi.pool(...)`.
 
 ```java
 LetHimYapApi.registerConditionPool(...);
 ```
 
 Deprecated, but not currently marked for removal.
-
-```java
-LetHimYapApi.registerSourceNumberPool(...);
-LetHimYapApi.registerNbtNumberPool(...);
-```
-
-Deprecated and marked for future removal.
 
 Use builder conditions instead:
 
@@ -843,6 +836,108 @@ Possible result:
 ```text
 "I only have 6 health left..."
 ```
+
+# Text Mutations
+
+Text mutations allow addon mods to modify dialogue immediately before it is replicated to nearby players.
+
+Unlike placeholders, which replace individual values, mutations can transform the entire dialogue message.
+
+Mutations are processed after resolving placeholders.
+
+## Register a Text Mutation
+
+```java
+LetHimYapApi.registerTextMutation(
+        "mymod:shaky",
+        100,
+        player -> (player.getHealth() <= 10.0F || player.getFoodData().getFoodLevel() <= 4),
+        (player, message) -> message.replace(" ", "... ")
+);
+```
+
+Parameters:
+
+```text
+String id
+Unique namespaced identifier for the mutation.
+
+int priority
+Controls the order mutations are applied.
+Lower priorities run first.
+
+Function<ServerPlayer, Boolean> condition
+Runtime callback used whenever Let Him Yap processes dialogue.
+Return true if this mutation should be applied.
+
+Function<ServerPlayer, String, String> mutator
+Runtime callback that receives the player and current dialogue.
+Return the modified dialogue.
+```
+
+## Mutation Priorities
+
+Let Him Yap provides several common priority constants:
+
+```java
+YapMutationPriority.EARLY
+YapMutationPriority.NORMAL
+YapMutationPriority.LATE
+```
+
+These are equivalent to:
+
+```text
+EARLY   = 0
+NORMAL  = 100
+LATE    = 1000
+```
+
+Lower priorities execute first. If priority matches that of another mod/addon, the modId is used as a tiebreaker.
+
+### Required Imports
+
+If you're using mutations in your mod/addon, and want to use `YapMutationPriority` constants rather than directly providing an `int`, you'll need to import it.
+
+```java
+import com.lethimyap.api.YapMutationPriority;
+```
+
+## Multiple Mutations
+
+Multiple mutations can be active at the same time.
+
+Each mutation receives the output of the previous mutation.
+
+For example:
+
+```text
+Original
+↓
+"I don't feel good."
+
+Mutation A
+↓
+"I-I don't feel good."
+
+Mutation B
+↓
+"I-I do... n't feel good."
+```
+
+The final dialogue is then replicated to all nearby players.
+
+## Error Handling
+
+Mutations are designed to fail safely.
+
+If:
+
+* the condition throws an exception
+* the mutator throws an exception
+* the mutator returns `null`
+
+Let Him Yap logs a warning and continues processing the remaining mutations without interrupting dialogue.
 
 # Damage Pools
 
