@@ -13,6 +13,8 @@ Use the API when your mod wants to:
 * modify adrenaline
 * refer to fear event values and trigger the cooldown
 
+ModID is `lethimyap`
+
 Main API class:
 
 ```java
