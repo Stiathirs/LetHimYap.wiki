@@ -945,7 +945,7 @@ Let Him Yap logs a warning and continues processing the remaining mutations with
 
 Dialogue voices control the sound used while a player's dialogue is being typed.
 
-Let Him Yap includes the `lethimyap:click` voice by default. Addons may register additional voices with their own sounds and base pitches.
+Let Him Yap ships several voices by default. Addons may register additional voices with their own sounds and base pitches.
 
 ## Register a Voice
 
@@ -980,7 +980,7 @@ The base pitch multiplier applied to the voice.
 
 The voice ID and sound ID do not need to be the same.
 
-For example:
+For example, this is an actual implementation from the mod:
 
 ```java
 LetHimYapApi.registerVoice(
@@ -992,7 +992,7 @@ LetHimYapApi.registerVoice(
 );
 ```
 
-This registers a separate voice using Let Him Yap's existing click sound at a lower base pitch.
+This registers a separate voice named Deep Click using Let Him Yap's existing click sound at a lower base pitch.
 
 ## Base Pitch
 
