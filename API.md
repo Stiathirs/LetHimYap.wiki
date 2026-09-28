@@ -985,8 +985,8 @@ For example, this is an actual implementation from the mod:
 
 ```java
 LetHimYapApi.registerVoice(
-        "mymod:deep_voice",
-        "Deep Voice",
+        "lethimyap:deep_click",
+        "Deep Click",
         "Same as the basic Click, just pitched down.",
         "lethimyap:click",
         0.65F
