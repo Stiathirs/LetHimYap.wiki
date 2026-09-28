@@ -39,7 +39,7 @@ Add Let Him Yap to `dependencies`:
 
 ```gradle
 dependencies {
-    implementation fg.deobf("curse.maven:let-him-yap-1544173:8215168")
+    implementation fg.deobf("curse.maven:let-him-yap-1544173:9001183")
 }
 ```
 
@@ -47,7 +47,7 @@ Once your mod is ready for release, you may use compileOnly instead.
 
 ```gradle
 dependencies {
-    compileOnly fg.deobf("curse.maven:let-him-yap-1544173:8215168")
+    compileOnly fg.deobf("curse.maven:let-him-yap-1544173:9001183")
 }
 ```
 
@@ -940,6 +940,115 @@ If:
 * the mutator returns `null`
 
 Let Him Yap logs a warning and continues processing the remaining mutations without interrupting dialogue.
+
+# Dialogue Voices
+
+Dialogue voices control the sound used while a player's dialogue is being typed.
+
+Let Him Yap includes the `lethimyap:click` voice by default. Addons may register additional voices with their own sounds and base pitches.
+
+## Register a Voice
+
+```java
+LetHimYapApi.registerVoice(
+        "mymod:radio",
+        "Radio",
+        "A crackly radio-like voice.",
+        "mymod:radio",
+        0.85F
+);
+```
+
+Parameters:
+
+```text
+String id
+The namespaced voice ID.
+
+String displayName
+The name shown for the voice in the Voice selection menu.
+
+String description
+The description shown when hovering over the voice.
+
+String soundId
+The namespaced ID of the SoundEvent used by the voice.
+
+float basePitch
+The base pitch multiplier applied to the voice.
+```
+
+The voice ID and sound ID do not need to be the same.
+
+For example:
+
+```java
+LetHimYapApi.registerVoice(
+        "mymod:deep_voice",
+        "Deep Voice",
+        "Same as the basic Click, just pitched down.",
+        "lethimyap:click",
+        0.65F
+);
+```
+
+This registers a separate voice using Let Him Yap's existing click sound at a lower base pitch.
+
+## Base Pitch
+
+`basePitch` is multiplied by Let Him Yap's normal randomized typewriter pitch.
+
+For example, with a server pitch range of `0.9` to `1.15`:
+
+```text
+basePitch = 1.0
+Final pitch range: 0.9 - 1.15
+
+basePitch = 0.65
+Final pitch range: 0.585 - 0.7475
+```
+
+A base pitch of `1.0F` plays the sound at its normal configured pitch range.
+
+Values below `1.0F` make the voice deeper, while values above `1.0F` make it higher.
+
+`basePitch` must be finite and greater than `0`.
+
+## Sound Registration
+
+The `soundId` must refer to a registered Minecraft `SoundEvent`.
+
+Let Him Yap does not register addon sounds automatically.
+
+For example, if your addon registers:
+
+```text
+mymod:radio
+```
+
+you can use it when registering the voice:
+
+```java
+LetHimYapApi.registerVoice(
+        "mymod:radio",
+        "Radio",
+        "A crackly radio-like voice.",
+        "mymod:radio",
+        1.0F
+);
+```
+
+The corresponding sound files and `sounds.json` are provided by your addon as normal.
+
+## Voice Selection
+
+Registered voices automatically appear in the Voice selection menu.
+
+Voices are grouped by the mod namespace that registered them.
+
+If a player's selected voice is no longer registered, such as when an addon is removed, Let Him Yap preserves the selected voice ID and displays it as unavailable.
+
+Dialogue falls back to the default `lethimyap:click` voice until the selected voice becomes available again.
 
 # Damage Pools
 
