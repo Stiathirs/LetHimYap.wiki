@@ -9,6 +9,7 @@ Use the API when your mod wants to:
 * force a player to speak
 * add custom damage reactions
 * suppress dialogue
+* register new voices
 * slow speech temporarily
 * modify adrenaline
 * refer to fear event values and trigger the cooldown
