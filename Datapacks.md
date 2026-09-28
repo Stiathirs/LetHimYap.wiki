@@ -18,13 +18,9 @@ Note that runtime pools aren't as powerful as modded pools. If you need more adv
 
 # How do clients modify the dialogues?
 
-Players can modify the dialogues provided by the datapack. They can run
+Players can modify the dialogues provided by the datapack. They can modify them with the Server Dialogue button in the config menu.
 
-```mcfunction
-/yap-config server
-```
-
-for a link to open the file containing the respective dialogues.
+Note that you must be connected to a single-player world or server to edit its corresponding dialogues. The button is disabled on the main menu.
 
 ---
 
