@@ -14,24 +14,16 @@ All client configuration is stored in:
 config/lethimyap/client_dialogue.toml
 ```
 
-
-You can open the file directly from ingame. Run
-
-```mcfunction
-/yap-config client
-```
-
-for a link to open the client config.
-
-
-Servers may add content through datapacks. Run
+You can edit the file with the config menu in-game. Run
 
 ```mcfunction
-/yap-config server
+/yap-config
 ```
+to open the in-game config menu. You can also open it through the Mods menu.
 
-for a link to open the file containing the respective dialogues. The rest of this page will go over the things you'll see in the regular client config, but editing datapack dialogues is exactly the same.
+Servers may add content through datapacks. These appear in the Server Dialogue menu.
 
+**Note:** For the sake of consistency, the actual contents of the file will be referenced. However, everything mentioned on this page can be changed in the in-game config menu.
 
 Client configs are entirely local to each player.
 
@@ -43,8 +35,6 @@ Servers do **not** control:
 * overhead rendering
 
 This is intentional so players can customize their own character personality and presentation.
-
----
 
 # Dialogue Color
 
